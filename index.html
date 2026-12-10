@@ -9,7 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -76,7 +76,7 @@
     .title-tier-6 { color: #e879f9; text-shadow: 0 0 18px rgba(217, 70, 239, 1); }
     .title-tier-7 { color: #fca5a5; text-shadow: 0 0 20px rgba(239, 68, 68, 1), 0 0 32px rgba(251, 146, 60, 0.9); }
 
-    .kb-key { transition: transform 0.06s ease, background-color 0.1s ease; }
+    .kb-key { transition: transform 0.06s ease, background-color 0.1s ease; -webkit-text-stroke: 0.45px currentColor; }
     .kb-key:active { transform: scale(0.92); background-color: rgba(56, 189, 248, 0.45); }
 
     #portrait-blocker { display: none; }
@@ -86,24 +86,15 @@
   </style>
 </head>
 <body>
-  <!-- Full-Screen Animated Background Canvas -->
   <div id="bg-layer" class="fixed inset-0 w-screen h-screen z-0 overflow-hidden">
     <canvas id="bg-canvas" class="w-full h-full block"></canvas>
     <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-slate-950/50"></div>
   </div>
-
-  <!-- Main Application Root -->
   <div id="app-root" class="relative z-10 w-screen h-screen flex flex-col justify-between overflow-hidden"></div>
-
-  <!-- Modals & Notifications -->
   <div id="modal-layer" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3"></div>
   <div id="toast-layer" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
-
-  <!-- Visual Effects Canvases -->
   <canvas id="burst-canvas" class="fixed inset-0 w-screen h-screen z-40 pointer-events-none"></canvas>
   <canvas id="ripple-canvas" class="fixed inset-0 w-screen h-screen z-50 pointer-events-none"></canvas>
-
-  <!-- Landscape Orientation Prompt -->
   <div id="portrait-blocker" class="enforce-landscape fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
     <svg class="w-20 h-20 text-sky-400 mb-3" viewBox="0 0 100 100" fill="none">
       <rect x="26" y="14" width="48" height="72" rx="8" stroke="currentColor" stroke-width="4" stroke-dasharray="6 4" opacity="0.45"/>
@@ -117,40 +108,13 @@
       ดำเนินการต่อในหน้าจอนี้
     </button>
   </div>
-
-  <!-- Hidden File Inputs -->
   <input type="file" id="vocab-file-input" accept=".pdf,.xlsx,.xls,.csv,.txt,.json,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain,application/json,*/*" class="hidden" />
   <input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" />
-
   <script>
-    /*************************************************************************
-     * 1. CUSTOM SVG VECTOR GRAPHICS (100% EMOJI-FREE)
-     *************************************************************************/
     const SVG = {
       coin: (size = 24, extraClass = '') => {
         const uid = 'cg_' + Math.random().toString(36).slice(2, 7);
-        return `
-          <svg class="inline-block shrink-0 animate-gold-glow ${extraClass}" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <radialGradient id="${uid}_f" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#fef9c3"/>
-                <stop offset="40%" stop-color="#facc15"/>
-                <stop offset="82%" stop-color="#ca8a04"/>
-                <stop offset="100%" stop-color="#854d0e"/>
-              </radialGradient>
-              <linearGradient id="${uid}_r" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="50%" stop-color="#eab308"/>
-                <stop offset="100%" stop-color="#713f12"/>
-              </linearGradient>
-            </defs>
-            <circle cx="32" cy="32" r="29" fill="url(#${uid}_r)" stroke="#fef9c3" stroke-width="2"/>
-            <circle cx="32" cy="32" r="23" fill="url(#${uid}_f)" stroke="#a16207" stroke-width="2"/>
-            <circle cx="32" cy="32" r="19" stroke="#fef9c3" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.9"/>
-            <path d="M32 17 L36.2 26.8 L46 32 L36.2 37.2 L32 47 L27.8 37.2 L18 32 L27.8 26.8 Z" fill="#fef9c3" stroke="#a16207" stroke-width="1.2"/>
-            <ellipse cx="22.5" cy="20.5" rx="6.5" ry="3.2" transform="rotate(-32 22.5 20.5)" fill="#ffffff" opacity="0.78"/>
-          </svg>
-        `;
+        return `<svg class="inline-block shrink-0 animate-gold-glow ${extraClass}" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><defs><radialGradient id="${uid}_f" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="40%" stop-color="#facc15"/><stop offset="82%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#854d0e"/></radialGradient><linearGradient id="${uid}_r" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#713f12"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#${uid}_r)" stroke="#fef9c3" stroke-width="2"/><circle cx="32" cy="32" r="23" fill="url(#${uid}_f)" stroke="#a16207" stroke-width="2"/><circle cx="32" cy="32" r="19" stroke="#fef9c3" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.9"/><path d="M32 17 L36.2 26.8 L46 32 L36.2 37.2 L32 47 L27.8 37.2 L18 32 L27.8 26.8 Z" fill="#fef9c3" stroke="#a16207" stroke-width="1.2"/><ellipse cx="22.5" cy="20.5" rx="6.5" ry="3.2" transform="rotate(-32 22.5 20.5)" fill="#ffffff" opacity="0.78"/></svg>`;
       },
       medal: (tier = 'bronze', size = 44) => {
         const palettes = {
@@ -161,26 +125,7 @@
         };
         const p = palettes[tier] || palettes.bronze;
         const uid = 'md_' + tier + '_' + Math.random().toString(36).slice(2, 7);
-        return `
-          <svg class="inline-block shrink-0 ${p.cls}" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="${uid}" x1="10" y1="10" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="${p.c1}"/>
-                <stop offset="50%" stop-color="${p.c2}"/>
-                <stop offset="100%" stop-color="${p.c3}"/>
-              </linearGradient>
-            </defs>
-            <polygon points="20,4 30,4 26,22 16,22" fill="${p.rib}" stroke="${p.c1}" stroke-width="1.2"/>
-            <polygon points="44,4 34,4 38,22 48,22" fill="${p.rib}" stroke="${p.c1}" stroke-width="1.2"/>
-            ${tier === 'gold' || tier === 'rainbow' ? `
-              <path d="M12 36 C3 30, 3 19, 14 21 C10 27, 12 32, 16 34 Z" fill="${p.c1}" opacity="0.92"/>
-              <path d="M52 36 C61 30, 61 19, 50 21 C54 27, 52 32, 48 34 Z" fill="${p.c1}" opacity="0.92"/>
-            ` : ''}
-            <circle cx="32" cy="39" r="20" fill="url(#${uid})" stroke="${p.c1}" stroke-width="2.5"/>
-            <circle cx="32" cy="39" r="15" stroke="#ffffff" stroke-width="1.3" opacity="0.7"/>
-            <polygon points="32,27 35.5,34.5 44,35.5 37.8,41.2 39.4,49.5 32,45.3 24.6,49.5 26.2,41.2 20,35.5 28.5,34.5" fill="#ffffff" opacity="0.95"/>
-          </svg>
-        `;
+        return `<svg class="inline-block shrink-0 ${p.cls}" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="${uid}" x1="10" y1="10" x2="54" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="${p.c1}"/><stop offset="50%" stop-color="${p.c2}"/><stop offset="100%" stop-color="${p.c3}"/></linearGradient></defs><polygon points="20,4 30,4 26,22 16,22" fill="${p.rib}" stroke="${p.c1}" stroke-width="1.2"/><polygon points="44,4 34,4 38,22 48,22" fill="${p.rib}" stroke="${p.c1}" stroke-width="1.2"/>${tier === 'gold' || tier === 'rainbow' ? `<path d="M12 36 C3 30, 3 19, 14 21 C10 27, 12 32, 16 34 Z" fill="${p.c1}" opacity="0.92"/><path d="M52 36 C61 30, 61 19, 50 21 C54 27, 52 32, 48 34 Z" fill="${p.c1}" opacity="0.92"/>` : ''}<circle cx="32" cy="39" r="20" fill="url(#${uid})" stroke="${p.c1}" stroke-width="2.5"/><circle cx="32" cy="39" r="15" stroke="#ffffff" stroke-width="1.3" opacity="0.7"/><polygon points="32,27 35.5,34.5 44,35.5 37.8,41.2 39.4,49.5 32,45.3 24.6,49.5 26.2,41.2 20,35.5 28.5,34.5" fill="#ffffff" opacity="0.95"/></svg>`;
       },
       wings: (tier = 0) => {
         if (tier <= 0) return '';
@@ -195,21 +140,7 @@
         };
         const c = colors[tier] || colors[1];
         const multi = tier >= 4;
-        return `
-          <svg class="w-6 h-5 inline-block shrink-0 ${tier >= 6 ? 'animate-rainbow-glow' : ''}" viewBox="0 0 48 32" fill="none">
-            <path d="M22 20 C14 18, 4 10, 2 4 C8 6, 15 10, 21 15 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.8"/>
-            <path d="M26 20 C34 18, 44 10, 46 4 C40 6, 33 10, 27 15 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.8"/>
-            ${multi ? `
-              <path d="M21 23 C12 24, 5 20, 3 15 C9 16, 15 18, 21 20 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.5"/>
-              <path d="M27 23 C36 24, 43 20, 45 15 C39 16, 33 18, 27 20 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.5"/>
-            ` : ''}
-            ${tier >= 6 ? `
-              <circle cx="8" cy="6" r="1.6" fill="#fef08a"/>
-              <circle cx="40" cy="6" r="1.6" fill="#fef08a"/>
-              <circle cx="24" cy="4" r="2" fill="#ffffff"/>
-            ` : ''}
-          </svg>
-        `;
+        return `<svg class="w-6 h-5 inline-block shrink-0 ${tier >= 6 ? 'animate-rainbow-glow' : ''}" viewBox="0 0 48 32" fill="none"><path d="M22 20 C14 18, 4 10, 2 4 C8 6, 15 10, 21 15 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.8"/><path d="M26 20 C34 18, 44 10, 46 4 C40 6, 33 10, 27 15 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.8"/>${multi ? `<path d="M21 23 C12 24, 5 20, 3 15 C9 16, 15 18, 21 20 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.5"/><path d="M27 23 C36 24, 43 20, 45 15 C39 16, 33 18, 27 20 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.5"/>` : ''}${tier >= 6 ? `<circle cx="8" cy="6" r="1.6" fill="#fef08a"/><circle cx="40" cy="6" r="1.6" fill="#fef08a"/><circle cx="24" cy="4" r="2" fill="#ffffff"/>` : ''}</svg>`;
       },
       icon: (name, cls = 'w-5 h-5') => {
         const paths = {
@@ -237,9 +168,6 @@
       }
     };
 
-    /*************************************************************************
-     * 2. SHOP CATALOG: 18 BACKGROUNDS, 10 CLICK EFFECTS, 10 KEY SFX, 10 BGM
-     *************************************************************************/
     const SHOP_BACKGROUNDS = [
       { id: 'bg_ocean', name: 'ท้องทะเลสายลม (เริ่มต้น)', rarity: 'common', price: 0, colors: ['#0284c7', '#38bdf8', '#06b6d4'] },
       { id: 'bg_classroom', name: 'ห้องเรียนกายวิภาคยามเช้า', rarity: 'common', price: 350, colors: ['#1e293b', '#064e3b', '#fbbf24'] },
@@ -300,9 +228,6 @@
       { id: 'bgm_aurora', name: 'ซิมโฟนีแสงเหนือแห่งสวรรค์', price: 3200, tempo: 102, wave: 'sine', chords: [[261.6, 392.0, 493.9], [293.7, 440.0, 523.3], [329.6, 493.9, 587.3], [261.6, 392.0, 523.3]] }
     ];
 
-    /*************************************************************************
-     * 3. VOCABULARY EXCLUSIVELY FROM "กระดูก206ชิ้น.pdf" + 10 EMPTY MSU SYSTEMS
-     *************************************************************************/
     const BASE_SYSTEMS = [
       {
         id: 'skeletal',
@@ -455,9 +380,6 @@
       { id: 'title_all_r', name: 'อนันต์แห่งความรู้', tier: 7, desc: 'สะสมเหรียญรุ้งครบทุกเหรียญในเกม', check: (st) => countMedals(st).rainbow >= countMedals(st).totalSystems }
     ];
 
-    /*************************************************************************
-     * 4. PERSISTENT SAVE STORAGE (SAFARI SAFE + BACKUP EXPORT/IMPORT)
-     *************************************************************************/
     const STORAGE_KEY = 'msu_anatomy_save_v1';
 
     function getTodayKey() {
@@ -609,9 +531,6 @@
       return baseCats;
     }
 
-    /*************************************************************************
-     * 5. DAILY QUESTS & ACHIEVEMENTS
-     *************************************************************************/
     const QUEST_POOL = [
       { tier: 'ง่าย', reward: 60, type: 'play_any', target: 1, label: 'เข้าเล่นโหมดใดก็ได้ให้จบ 1 รอบ' },
       { tier: 'ง่าย', reward: 80, type: 'win_any', target: 1, label: 'เอาชนะการทดสอบ (มากกว่า 70%) จำนวน 1 รอบ' },
@@ -682,9 +601,6 @@
       return { bronze, silver, gold, rainbow, totalSystems: systems.length };
     }
 
-    /*************************************************************************
-     * 6. PROCEDURAL WEB AUDIO ENGINE (CHOCOLATE, HONEY, 10 BGM, 10 KEY SFX)
-     *************************************************************************/
     let audioCtx = null;
     let bgmTimer = null;
     let bgmStep = 0;
@@ -910,9 +826,6 @@
       }
     }
 
-    /*************************************************************************
-     * 7. HIGH-DPI RIPPLE ENGINE & 18 FULL-SCREEN ANIMATED BACKGROUNDS
-     *************************************************************************/
     function showToast(message, variant = 'info') {
       const layer = document.getElementById('toast-layer');
       const el = document.createElement('div');
@@ -1244,9 +1157,6 @@
       }
     }
 
-    /*************************************************************************
-     * 8. DIRECT PDF, EXCEL (.XLSX/.XLS), CSV, TXT & JSON PARSER ENGINE
-     *************************************************************************/
     const SYSTEM_KEYWORDS = [
       { id: 'skeletal', name: 'Skeletal System', keys: ['skeletal', 'skeleton', 'bone', 'skull', 'กระดูก', 'กะโหลก', 'รยางค์'] },
       { id: 'muscular', name: 'Muscular System', keys: ['muscular', 'muscle', 'กล้ามเนื้อ'] },
@@ -1359,7 +1269,6 @@
         }
 
         if (!en) {
-          // Support format: "(คำอ่าน) English term คำแปล" or "English term (คำอ่าน) คำแปล"
           const mReadFirst = line.match(/^\(([\u0E00-\u0E7F\s\-]+)\)\s*([A-Za-z][A-Za-z\s\-]{1,42}?)(?:\s+[A-Z0-9\-]+)?\s+([\u0E00-\u0E7F].*)$/);
           if (mReadFirst) {
             read = mReadFirst[1].trim();
@@ -1387,9 +1296,6 @@
       return results;
     }
 
-    /*************************************************************************
-     * 9. DIFFICULTY CONFIG & PARTICLE ANIMATOR
-     *************************************************************************/
     const DIFFICULTIES = {
       easy: {
         id: 'easy', label: 'Easy', thLabel: 'ระดับง่าย',
@@ -1498,9 +1404,6 @@
       diffCardAnimFrame = requestAnimationFrame(tick);
     }
 
-    /*************************************************************************
-     * 10. SCREEN RENDERERS
-     *************************************************************************/
     function getActiveTitleObj() {
       const tid = previewTitle || state.equippedTitle;
       return TITLES.find((t) => t.id === tid) || TITLES[0];
@@ -1818,9 +1721,6 @@
       `);
     }
 
-    /*************************************************************************
-     * 11. GAMEPLAY ENGINE & IN-GAME KEYBOARD
-     *************************************************************************/
     let gameTimerInterval = null;
 
     function startNewGame() {
@@ -2010,7 +1910,7 @@
         <div class="w-full h-full flex flex-col justify-between p-2.5 sm:p-3.5 overflow-hidden">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <button onclick="abortGameplay()" class="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-rose-950 border border-white/15 text-slate-300 hover:text-rose-200 text-xs font-semibold flex items-center gap-1.5">
+              <button onclick="openConfirmAbortModal()" class="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-rose-950 border border-white/15 text-slate-300 hover:text-rose-200 text-xs font-semibold flex items-center gap-1.5">
                 ${SVG.icon('close', 'w-4 h-4')}
                 <span>ออก</span>
               </button>
@@ -2031,9 +1931,9 @@
               </div>
             </div>
 
-            <div class="bg-slate-950/85 border border-amber-400/40 rounded-2xl px-3.5 py-1.5 flex items-center gap-2 shadow-lg">
-              ${SVG.icon('clock', 'w-4 h-4 text-amber-400')}
-              <span id="game-timer-display" class="font-mono-code text-sm sm:text-base font-extrabold ${game.hasTimeLimit && game.remainingSec <= 15 ? 'text-rose-400 animate-pulse' : 'text-amber-300'}">
+            <div class="bg-slate-950/85 border border-amber-400/40 rounded-2xl px-4 py-2 flex items-center gap-2.5 shadow-lg">
+              ${SVG.icon('clock', 'w-5 h-5 text-amber-400')}
+              <span id="game-timer-display" class="font-mono-code text-lg sm:text-xl font-black ${game.hasTimeLimit && game.remainingSec <= 15 ? 'text-rose-400 animate-pulse' : 'text-amber-300'}">
                 ${game.hasTimeLimit ? formatSeconds(game.remainingSec) : 'ไม่จำกัด'}
               </span>
             </div>
@@ -2041,9 +1941,8 @@
 
           <div class="flex flex-col items-center justify-center my-1">
             <div class="text-xs sm:text-sm text-sky-200 mb-1.5 font-medium text-center px-2">
-              คำแปล: <span class="text-white font-bold">${currentWord.th}</span>
-              ${currentWord.pieces ? `<span class="ml-1.5 px-2 py-0.5 rounded-md bg-slate-900 border border-white/15 text-[11px] text-amber-300">${currentWord.pieces}</span>` : ''}
-              ${game.peeking ? `<span class="ml-2 px-2.5 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-mono-code font-bold">${currentWord.en} ${currentWord.read ? '(' + currentWord.read + ')' : ''}</span>` : ''}
+              <span>ฟังเสียงแล้วพิมพ์คำศัพท์ภาษาอังกฤษให้ถูกต้อง</span>
+              ${game.peeking ? `<span class="ml-2 px-2.5 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-mono-code font-bold">${currentWord.en} ${currentWord.read ? '(' + currentWord.read + ')' : ''} — ${currentWord.th}</span>` : ''}
             </div>
 
             <div class="w-full max-w-2xl flex items-center gap-2.5">
@@ -2081,7 +1980,7 @@
                 </div>
                 ${game.showingWrongAnswer ? `
                   <div class="px-3.5 py-1.5 rounded-2xl bg-emerald-950/95 border border-emerald-400 text-emerald-200 font-mono-code text-xs sm:text-sm font-bold flex items-center gap-2">
-                    <span>เฉลย: ${currentWord.en} ${currentWord.read ? '(' + currentWord.read + ')' : ''}</span>
+                    <span>เฉลย: ${currentWord.en} ${currentWord.read ? '(' + currentWord.read + ')' : ''} (${currentWord.th})</span>
                     <button onclick="speakEnglishWord('${currentWord.en.replace(/'/g, "\\'")}')" class="p-1 rounded-lg bg-emerald-500 text-slate-950">${SVG.icon('speaker', 'w-3.5 h-3.5')}</button>
                   </div>
                 ` : ''}
@@ -2093,9 +1992,9 @@
             ${rows.map((row) => `
               <div class="flex items-center justify-center gap-1 sm:gap-1.5">
                 ${row.map((k) => {
-                  if (k === 'SPACE') return `<button onclick="handleKeyInput(' ')" class="kb-key flex-[2.2] h-9 sm:h-10 rounded-xl bg-slate-800 border border-white/15 text-slate-200 font-bold text-xs">SPACE</button>`;
-                  if (k === 'BACKSPACE') return `<button onclick="handleKeyInput('BACKSPACE')" class="kb-key flex-[1.5] h-9 sm:h-10 rounded-xl bg-rose-950/90 border border-rose-500/40 text-rose-200 font-bold text-xs">ลบ</button>`;
-                  return `<button onclick="handleKeyInput('${k}')" class="kb-key flex-1 h-9 sm:h-10 rounded-xl bg-slate-800/95 hover:bg-slate-700 border border-white/10 text-white font-mono-code font-bold text-sm sm:text-base">${k}</button>`;
+                  if (k === 'SPACE') return `<button onclick="handleKeyInput(' ')" class="kb-key flex-[2.2] h-9 sm:h-10 rounded-xl bg-slate-800 border border-white/15 text-slate-200 font-extrabold text-xs sm:text-sm">SPACE</button>`;
+                  if (k === 'BACKSPACE') return `<button onclick="handleKeyInput('BACKSPACE')" class="kb-key flex-[1.5] h-9 sm:h-10 rounded-xl bg-rose-950/90 border border-rose-500/40 text-rose-200 font-extrabold text-xs sm:text-sm">ลบ</button>`;
+                  return `<button onclick="handleKeyInput('${k}')" class="kb-key flex-1 h-9 sm:h-10 rounded-xl bg-slate-800/95 hover:bg-slate-700 border border-white/10 text-white font-mono-code font-extrabold text-base sm:text-lg">${k}</button>`;
                 }).join('')}
               </div>
             `).join('')}
@@ -2104,7 +2003,58 @@
       `;
     }
 
-    function abortGameplay() { if (gameTimerInterval) clearInterval(gameTimerInterval); game = null; ui.screen = 'lobby'; renderScreen(); }
+    function openConfirmAbortModal() {
+      if (!game) return;
+      openModal(`
+        <div class="w-full max-w-md bg-slate-950 border-2 border-rose-500/70 rounded-3xl p-5 shadow-2xl animate-pop text-center">
+          <h3 class="text-lg sm:text-xl font-extrabold text-rose-300 mb-2">ยืนยันการออกจากเกม?</h3>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-5">
+            หากกดออกกลางคัน ระบบจะบันทึกผลรอบนี้ในหน้าประวัติว่า <span class="font-extrabold text-rose-400">LOSE (แพ้)</span> ทันที คุณต้องการออกหรือไม่?
+          </p>
+          <div class="flex items-center gap-3">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm">เล่นต่อ</button>
+            <button onclick="confirmAbortGameplay()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-lg">ยืนยันออก (นับว่าแพ้)</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmAbortGameplay() {
+      if (!game) return;
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+
+      while (game.records.length < game.questions.length) {
+        const idx = game.records.length;
+        game.records.push({
+          en: game.questions[idx].en,
+          read: game.questions[idx].read || '',
+          th: game.questions[idx].th,
+          userAnswer: '(ออกระหว่างเล่น)',
+          isCorrect: false
+        });
+      }
+
+      state.stats.totalGames++;
+      state.history.unshift({
+        id: 'hist_' + Date.now(),
+        systemName: game.systemName,
+        categoryName: game.categoryName + ' (ออกกลางคัน)',
+        diffKey: game.diffKey,
+        isWin: false,
+        correct: game.correctCount,
+        total: game.questions.length,
+        durationSec: game.elapsedSec,
+        earnedCoins: game.earnedCoins,
+        records: game.records
+      });
+      if (state.history.length > 20) state.history = state.history.slice(0, 20);
+      saveState();
+
+      game = null;
+      ui.screen = 'lobby';
+      closeModal();
+      showToast('ออกจากการเล่นแล้ว (บันทึกในประวัติว่าแพ้)', 'warn');
+    }
 
     function renderSummaryScreen() {
       const totalQ = game.questions.length;
@@ -2149,9 +2099,6 @@
       `;
     }
 
-    /*************************************************************************
-     * 12. MODALS: TITLES & STATS/HISTORY, SHOP, ACHIEVEMENTS, SETTINGS & BACKUP
-     *************************************************************************/
     function openModal(html) {
       const layer = document.getElementById('modal-layer');
       layer.innerHTML = html;
@@ -2723,9 +2670,6 @@
       `);
     }
 
-    /*************************************************************************
-     * 13. DIRECT PDF / EXCEL / CSV / TXT / JSON IMPORTER MODAL
-     *************************************************************************/
     function openVocabImportModal(tab = ui.importTab) {
       ui.importTab = tab;
       const systems = getAllSystems();
@@ -2905,9 +2849,6 @@
       }
     }
 
-    /*************************************************************************
-     * 14. ONLINE PLAYTIME TRACKER & INITIALIZATION
-     *************************************************************************/
     setInterval(() => {
       if (document.visibilityState === 'visible') {
         state.stats.onlineSeconds++;
