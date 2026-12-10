@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MSU Anatomy Master</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Kanit', sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #041326;
+      color: #f8fafc;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.85); }
+
+    @keyframes rainbowHue {
+      0% { filter: hue-rotate(0deg) drop-shadow(0 0 10px rgba(236, 72, 153, 0.95)); }
+      50% { filter: hue-rotate(180deg) drop-shadow(0 0 18px rgba(56, 189, 248, 1)); }
+      100% { filter: hue-rotate(360deg) drop-shadow(0 0 10px rgba(236, 72, 153, 0.95)); }
+    }
+    @keyframes goldPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 18px rgba(253, 224, 71, 1)); transform: scale(1.05); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes finishBounce {
+      0% { opacity: 0; transform: scale(0.25) rotate(-6deg); }
+      60% { opacity: 1; transform: scale(1.14) rotate(2deg); }
+      82% { transform: scale(0.96) rotate(-1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes streakShine {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .animate-gold-glow { animation: goldPulse 2.2s infinite ease-in-out; }
+    .animate-rainbow-glow { animation: rainbowHue 3.4s infinite linear; }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-finish { animation: finishBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .rainbow-banner {
+      background: linear-gradient(90deg, #ff2a5f, #ff8a00, #ffd500, #10b981, #06b6d4, #6366f1, #d946ef, #ff2a5f);
+      background-size: 300% 300%;
+      animation: streakShine 2.8s linear infinite;
+    }
+
+    .title-tier-0 { color: #cbd5e1; }
+    .title-tier-1 { color: #fdba74; text-shadow: 0 0 8px rgba(251, 146, 60, 0.85); }
+    .title-tier-2 { color: #e2e8f0; text-shadow: 0 0 10px rgba(226, 232, 240, 0.9); }
+    .title-tier-3 { color: #ffffff; text-shadow: 0 0 12px rgba(255, 255, 255, 0.95); }
+    .title-tier-4 { color: #fde047; text-shadow: 0 0 14px rgba(250, 204, 21, 0.95); }
+    .title-tier-5 { color: #a5f3fc; text-shadow: 0 0 16px rgba(34, 211, 238, 1); }
+    .title-tier-6 { color: #e879f9; text-shadow: 0 0 18px rgba(217, 70, 239, 1); }
+    .title-tier-7 { color: #fca5a5; text-shadow: 0 0 20px rgba(239, 68, 68, 1), 0 0 32px rgba(251, 146, 60, 0.9); }
+
+    .kb-key { transition: transform 0.06s ease, background-color 0.1s ease; }
+    .kb-key:active { transform: scale(0.92); background-color: rgba(56, 189, 248, 0.45); }
+
+    #portrait-blocker { display: none; }
+    @media screen and (orientation: portrait) {
+      #portrait-blocker.enforce-landscape { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Screen Animated Background Canvas -->
+  <div id="bg-layer" class="fixed inset-0 w-screen h-screen z-0 overflow-hidden">
+    <canvas id="bg-canvas" class="w-full h-full block"></canvas>
+    <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-slate-950/50"></div>
+  </div>
+
+  <!-- Main Application Root -->
+  <div id="app-root" class="relative z-10 w-screen h-screen flex flex-col justify-between overflow-hidden"></div>
+
+  <!-- Modals & Notifications -->
+  <div id="modal-layer" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3"></div>
+  <div id="toast-layer" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- Visual Effects Canvases -->
+  <canvas id="burst-canvas" class="fixed inset-0 w-screen h-screen z-40 pointer-events-none"></canvas>
+  <canvas id="ripple-canvas" class="fixed inset-0 w-screen h-screen z-50 pointer-events-none"></canvas>
+
+  <!-- Landscape Orientation Prompt -->
+  <div id="portrait-blocker" class="enforce-landscape fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
+    <svg class="w-20 h-20 text-sky-400 mb-3" viewBox="0 0 100 100" fill="none">
+      <rect x="26" y="14" width="48" height="72" rx="8" stroke="currentColor" stroke-width="4" stroke-dasharray="6 4" opacity="0.45"/>
+      <rect x="14" y="28" width="72" height="44" rx="8" stroke="#38bdf8" stroke-width="4.5" fill="rgba(56,189,248,0.12)"/>
+      <path d="M68 14 C82 18, 86 30, 84 42" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="84,46 78,36 90,37" fill="#facc15"/>
+    </svg>
+    <h2 class="text-xl font-bold text-white mb-2">กรุณาหมุนหน้าจอเป็นแนวนอน</h2>
+    <p class="text-slate-300 text-xs max-w-md mb-5">เกม MSU Anatomy Master ออกแบบมาเพื่อการแสดงผลแนวนอนเต็มจอ เพื่อให้เห็นแป้นพิมพ์และคำศัพท์กายวิภาคได้อย่างชัดเจน</p>
+    <button onclick="document.getElementById('portrait-blocker').classList.remove('enforce-landscape')" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm shadow-lg">
+      ดำเนินการต่อในหน้าจอนี้
+    </button>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="vocab-file-input" accept=".pdf,.xlsx,.xls,.csv,.txt,.json,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain,application/json,*/*" class="hidden" />
+  <input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" />
+
+  <script>
+    /*************************************************************************
+     * 1. CUSTOM SVG VECTOR GRAPHICS (100% EMOJI-FREE)
+     *************************************************************************/
+    const SVG = {
+      coin: (size = 24, extraClass = '') => {
+        const uid = 'cg_' + Math.random().toString(36).slice(2, 7);
+        return `
+          <svg class="inline-block shrink-0 animate-gold-glow ${extraClass}" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <radialGradient id="${uid}_f" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fef9c3"/>
+                <stop offset="40%" stop-color="#facc15"/>
+                <stop offset="82%" stop-color="#ca8a04"/>
+                <stop offset="100%" stop-color="#854d0e"/>
+              </radialGradient>
+              <linearGradient id="${uid}_r" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#eab308"/>
+                <stop offset="100%" stop-color="#713f12"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29" fill="url(#${uid}_r)" stroke="#fef9c3" stroke-width="2"/>
+            <circle cx="32" cy="32" r="23" fill="url(#${uid}_f)" stroke="#a16207" stroke-width="2"/>
+            <circle cx="32" cy="32" r="19" stroke="#fef9c3" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.9"/>
+            <path d="M32 17 L36.2 26.8 L46 32 L36.2 37.2 L32 47 L27.8 37.2 L18 32 L27.8 26.8 Z" fill="#fef9c3" stroke="#a16207" stroke-width="1.2"/>
+            <ellipse cx="22.5" cy="20.5" rx="6.5" ry="3.2" transform="rotate(-32 22.5 20.5)" fill="#ffffff" opacity="0.78"/>
+          </svg>
+        `;
+      },
+      medal: (tier = 'bronze', size = 44) => {
+        const palettes = {
+          bronze: { c1: '#fdba74', c2: '#c2410c', c3: '#7c2d12', rib: '#9a3412', cls: '' },
+          silver: { c1: '#f8fafc', c2: '#94a3b8', c3: '#475569', rib: '#334155', cls: '' },
+          gold: { c1: '#fef08a', c2: '#eab308', c3: '#854d0e', rib: '#b45309', cls: 'animate-gold-glow' },
+          rainbow: { c1: '#f472b6', c2: '#38bdf8', c3: '#a855f7', rib: '#ec4899', cls: 'animate-rainbow-glow' }
+        };
+        const p = palettes[tier] || palettes.bronze;
+        const uid = 'md_' + tier + '_' + Math.random().toString(36).slice(2, 7);
+        return `
+          <svg class="inline-block shrink-0 ${p.cls}" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="${uid}" x1="10" y1="10" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="${p.c1}"/>
+                <stop offset="50%" stop-color="${p.c2}"/>
+                <stop offset="100%" stop-color="${p.c3}"/>
+              </linearGradient>
+            </defs>
+            <polygon points="20,4 30,4 26,22 16,22" fill="${p.rib}" stroke="${p.c1}" stroke-width="1.2"/>
+            <polygon points="44,4 34,4 38,22 48,22" fill="${p.rib}" stroke="${p.c1}" stroke-width="1.2"/>
+            ${tier === 'gold' || tier === 'rainbow' ? `
+              <path d="M12 36 C3 30, 3 19, 14 21 C10 27, 12 32, 16 34 Z" fill="${p.c1}" opacity="0.92"/>
+              <path d="M52 36 C61 30, 61 19, 50 21 C54 27, 52 32, 48 34 Z" fill="${p.c1}" opacity="0.92"/>
+            ` : ''}
+            <circle cx="32" cy="39" r="20" fill="url(#${uid})" stroke="${p.c1}" stroke-width="2.5"/>
+            <circle cx="32" cy="39" r="15" stroke="#ffffff" stroke-width="1.3" opacity="0.7"/>
+            <polygon points="32,27 35.5,34.5 44,35.5 37.8,41.2 39.4,49.5 32,45.3 24.6,49.5 26.2,41.2 20,35.5 28.5,34.5" fill="#ffffff" opacity="0.95"/>
+          </svg>
+        `;
+      },
+      wings: (tier = 0) => {
+        if (tier <= 0) return '';
+        const colors = {
+          1: { stroke: '#fb923c', fill: 'rgba(251,146,60,0.32)' },
+          2: { stroke: '#cbd5e1', fill: 'rgba(203,213,225,0.38)' },
+          3: { stroke: '#f8fafc', fill: 'rgba(248,250,252,0.44)' },
+          4: { stroke: '#facc15', fill: 'rgba(250,204,21,0.48)' },
+          5: { stroke: '#22d3ee', fill: 'rgba(34,211,238,0.52)' },
+          6: { stroke: '#e879f9', fill: 'rgba(232,121,249,0.55)' },
+          7: { stroke: '#f43f5e', fill: 'rgba(244,63,94,0.6)' }
+        };
+        const c = colors[tier] || colors[1];
+        const multi = tier >= 4;
+        return `
+          <svg class="w-6 h-5 inline-block shrink-0 ${tier >= 6 ? 'animate-rainbow-glow' : ''}" viewBox="0 0 48 32" fill="none">
+            <path d="M22 20 C14 18, 4 10, 2 4 C8 6, 15 10, 21 15 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.8"/>
+            <path d="M26 20 C34 18, 44 10, 46 4 C40 6, 33 10, 27 15 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.8"/>
+            ${multi ? `
+              <path d="M21 23 C12 24, 5 20, 3 15 C9 16, 15 18, 21 20 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.5"/>
+              <path d="M27 23 C36 24, 43 20, 45 15 C39 16, 33 18, 27 20 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.5"/>
+            ` : ''}
+            ${tier >= 6 ? `
+              <circle cx="8" cy="6" r="1.6" fill="#fef08a"/>
+              <circle cx="40" cy="6" r="1.6" fill="#fef08a"/>
+              <circle cx="24" cy="4" r="2" fill="#ffffff"/>
+            ` : ''}
+          </svg>
+        `;
+      },
+      icon: (name, cls = 'w-5 h-5') => {
+        const paths = {
+          settings: `<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.8"/>`,
+          trophy: `<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+          quest: `<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" stroke="currentColor" stroke-width="2"/><rect x="9" y="3" width="6" height="4" rx="1" stroke="currentColor" stroke-width="2"/><path d="M9 12l2 2 4-4M9 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+          shop: `<path d="M3 9l1.5-5h15L21 9M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M9 21v-6a3 3 0 0 1 6 0v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+          help: `<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M9.5 9a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7M12 17h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+          info: `<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+          speaker: `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+          upload: `<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+          download: `<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+          fileDoc: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="2"/><line x1="8" y1="17" x2="13" y2="17" stroke="currentColor" stroke-width="2"/>`,
+          back: `<path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+          check: `<polyline points="20 6 9 17 4 12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+          close: `<line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,
+          eye: `<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>`,
+          clock: `<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><polyline points="12 7 12 12 15 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+          play: `<polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/>`,
+          crown: `<polygon points="3 18 5 7 10 12 12 5 14 12 19 7 21 18" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
+          fullscreen: `<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+          bone: `<path d="M17 3a2.8 2.8 0 0 1 2.8 2.8c0 .9-.4 1.7-1.1 2.2.7.5 1.1 1.3 1.1 2.2A2.8 2.8 0 0 1 17 13c-.7 0-1.4-.3-1.9-.7L9.7 17.7c.4.5.7 1.2.7 1.9A2.8 2.8 0 0 1 7.6 22.4c-.9 0-1.7-.4-2.2-1.1-.5.7-1.3 1.1-2.2 1.1A2.8 2.8 0 0 1 .4 19.6c0-.9.4-1.7 1.1-2.2-.7-.5-1.1-1.3-1.1-2.2A2.8 2.8 0 0 1 3.2 12.4c.7 0 1.4.3 1.9.7l5.4-5.4c-.4-.5-.7-1.2-.7-1.9A2.8 2.8 0 0 1 12.6 3c.9 0 1.7.4 2.2 1.1.5-.7 1.3-1.1 2.2-1.1z" stroke="currentColor" stroke-width="1.8"/>`
+        };
+        return `<svg class="inline-block shrink-0 ${cls}" viewBox="0 0 24 24" fill="none">${paths[name] || paths.info}</svg>`;
+      }
+    };
+
+    /*************************************************************************
+     * 2. SHOP CATALOG: 18 BACKGROUNDS, 10 CLICK EFFECTS, 10 KEY SFX, 10 BGM
+     *************************************************************************/
+    const SHOP_BACKGROUNDS = [
+      { id: 'bg_ocean', name: 'ท้องทะเลสายลม (เริ่มต้น)', rarity: 'common', price: 0, colors: ['#0284c7', '#38bdf8', '#06b6d4'] },
+      { id: 'bg_classroom', name: 'ห้องเรียนกายวิภาคยามเช้า', rarity: 'common', price: 350, colors: ['#1e293b', '#064e3b', '#fbbf24'] },
+      { id: 'bg_desert', name: 'ทะเลทรายใต้แสงจันทร์', rarity: 'common', price: 480, colors: ['#1e1b4b', '#92400e', '#fef08a'] },
+      { id: 'bg_city', name: 'มหานครแสงนีออนยามค่ำ', rarity: 'rare', price: 600, colors: ['#090d16', '#38bdf8', '#f472b6'] },
+      { id: 'bg_mountain', name: 'ยอดเขาหมอกยามรุ่งอรุณ', rarity: 'rare', price: 700, colors: ['#1e1b4b', '#be185d', '#fb923c'] },
+      { id: 'bg_road', name: 'ถนนทอดยาวสู่ขอบฟ้า', rarity: 'rare', price: 800, colors: ['#0f172a', '#334155', '#38bdf8'] },
+      { id: 'bg_sakura', name: 'สายลมกลีบซากุระโปรยปราย', rarity: 'epic', price: 950, colors: ['#4a044e', '#f472b6', '#fbcfe8'] },
+      { id: 'bg_stars', name: 'ทุ่งดวงดาวและดาวตก', rarity: 'epic', price: 1150, colors: ['#020617', '#1e3a8a', '#fef08a'] },
+      { id: 'bg_reef', name: 'ปะการังเรืองแสงใต้ทะเลลึก', rarity: 'epic', price: 1300, colors: ['#042f2e', '#0d9488', '#22d3ee'] },
+      { id: 'bg_autumn', name: 'ป่าเมเปิ้ลฤดูใบไม้ร่วง', rarity: 'epic', price: 1450, colors: ['#451a03', '#ea580c', '#facc15'] },
+      { id: 'bg_cyber', name: 'เส้นขอบฟ้าไซเบอร์กริด', rarity: 'legendary', price: 1650, colors: ['#090d16', '#d946ef', '#22d3ee'] },
+      { id: 'bg_ice', name: 'ถ้ำผลึกน้ำแข็งคริสตัล', rarity: 'legendary', price: 1850, colors: ['#082f49', '#38bdf8', '#e0f2fe'] },
+      { id: 'bg_volcano', name: 'ยอดเขาลาวาและประกายไฟ', rarity: 'legendary', price: 2000, colors: ['#1c1917', '#dc2626', '#f97316'] },
+      { id: 'bg_aurora', name: 'ม่านแสงเหนือสีมรกต', rarity: 'mythical', price: 2300, colors: ['#022c22', '#10b981', '#a855f7'] },
+      { id: 'bg_space', name: 'เนบิวลาและกลุ่มดาวจักรวาล', rarity: 'mythical', price: 2650, colors: ['#090d16', '#4c1d95', '#38bdf8'] },
+      { id: 'bg_palace', name: 'วิหารทองคำแห่งสรวงสวรรค์', rarity: 'mythical', price: 3000, colors: ['#422006', '#eab308', '#fef9c3'] },
+      { id: 'bg_blackhole', name: 'หลุมดำและขอบฟ้าเหตุการณ์', rarity: 'secret', price: 4800, colors: ['#000000', '#f97316', '#7e22ce'] },
+      { id: 'bg_infinity', name: 'มิติแสงรุ้งอนันตกาล', rarity: 'secret', price: 6000, colors: ['#1e1b4b', '#ec4899', '#22d3ee'] }
+    ];
+
+    const SHOP_CLICK_EFFECTS = [
+      { id: 'rip_water', name: 'คลื่นหยดน้ำใส (เริ่มต้น)', rarity: 'common', price: 0, c1: '#ffffff', c2: '#38bdf8', c3: '#0284c7', style: 'water', sound: 'water' },
+      { id: 'rip_choco', name: 'คลื่นช็อกโกแลตเข้มข้น (Chocolate)', rarity: 'rare', price: 650, c1: '#fde68a', c2: '#78350f', c3: '#451a03', style: 'choco', sound: 'choco' },
+      { id: 'rip_honey', name: 'คลื่นน้ำผึ้งทองคำหวานฉ่ำ (Honey)', rarity: 'rare', price: 750, c1: '#fef9c3', c2: '#f59e0b', c3: '#b45309', style: 'honey', sound: 'honey' },
+      { id: 'rip_sakura', name: 'คลื่นกลีบดอกซากุระ', rarity: 'epic', price: 950, c1: '#ffffff', c2: '#f472b6', c3: '#db2777', style: 'sakura', sound: 'chime' },
+      { id: 'rip_clover', name: 'คลื่นมรกตใบโคลเวอร์', rarity: 'epic', price: 1150, c1: '#dcfce7', c2: '#22c55e', c3: '#15803d', style: 'water', sound: 'leaf' },
+      { id: 'rip_volt', name: 'คลื่นประกายสายฟ้า', rarity: 'legendary', price: 1600, c1: '#ffffff', c2: '#22d3ee', c3: '#facc15', style: 'electric', sound: 'zap' },
+      { id: 'rip_lava', name: 'คลื่นลาวาเพลิงปะทุ', rarity: 'legendary', price: 1850, c1: '#fef08a', c2: '#f97316', c3: '#dc2626', style: 'honey', sound: 'lava' },
+      { id: 'rip_diamond', name: 'คลื่นผลึกเพชรเจียระไน', rarity: 'mythical', price: 2300, c1: '#ffffff', c2: '#a5f3fc', c3: '#818cf8', style: 'diamond', sound: 'crystal' },
+      { id: 'rip_cosmic', name: 'คลื่นหลุมดำจักรวาล', rarity: 'mythical', price: 2800, c1: '#f5d0fe', c2: '#a855f7', c3: '#312e81', style: 'cosmic', sound: 'cosmic' },
+      { id: 'rip_rainbow', name: 'คลื่นแสงรุ้งปริซึม 7 สี', rarity: 'secret', price: 4800, c1: '#ffffff', c2: '#ec4899', c3: '#06b6d4', style: 'rainbow', sound: 'rainbow' }
+    ];
+
+    const SHOP_SFX_PACKS = [
+      { id: 'sfx_soft', name: 'ปุ่มกดนุ่มนวล (เริ่มต้น)', price: 0, kind: 'soft' },
+      { id: 'sfx_choco', name: 'คลิกช็อกโกแลตหักดังเป๊าะ (Chocolate Snap)', price: 450, kind: 'choco' },
+      { id: 'sfx_honey', name: 'คลิกหยดน้ำผึ้งหนืดนุ่ม (Honey Drop)', price: 550, kind: 'honey' },
+      { id: 'sfx_mech', name: 'คีย์บอร์ดเมคานิคอลคมชัด', price: 700, kind: 'mech' },
+      { id: 'sfx_bubble', name: 'ฟองน้ำใสเด้งดึ๋ง', price: 850, kind: 'bubble' },
+      { id: 'sfx_piano', name: 'คีย์เปียโนคลาสสิก', price: 1100, kind: 'piano' },
+      { id: 'sfx_marimba', name: 'ระนาดไม้มาริมบา', price: 1350, kind: 'marimba' },
+      { id: 'sfx_crystal', name: 'ระฆังแก้วคริสตัล', price: 1650, kind: 'crystal' },
+      { id: 'sfx_harp', name: 'ดีดสายพิณสวรรค์', price: 2000, kind: 'harp' },
+      { id: 'sfx_scifi', name: 'ปุ่มพลังงานไซไฟ', price: 2500, kind: 'scifi' }
+    ];
+
+    const SHOP_BGM_PACKS = [
+      { id: 'bgm_ocean', name: 'คลื่นทะเลและสายลม (เริ่มต้น)', price: 0, tempo: 108, wave: 'sine', chords: [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]] },
+      { id: 'bgm_lofi', name: 'โลไฟอ่านหนังสือยามดึก', price: 500, tempo: 84, wave: 'triangle', chords: [[220.0, 261.6, 329.6, 392.0], [174.6, 220.0, 261.6, 329.6], [130.8, 196.0, 246.9, 329.6], [196.0, 246.9, 293.7, 349.2]] },
+      { id: 'bgm_sakura', name: 'วอลทซ์ซากุระใต้แสงจันทร์', price: 750, tempo: 96, wave: 'sine', chords: [[293.7, 369.9, 440.0], [246.9, 293.7, 369.9], [196.0, 246.9, 293.7], [220.0, 277.2, 329.6]] },
+      { id: 'bgm_sunset', name: 'เปียโนยามอาทิตย์อัสดง', price: 950, tempo: 90, wave: 'triangle', chords: [[261.6, 329.6, 392.0, 493.9], [220.0, 261.6, 329.6, 392.0], [174.6, 220.0, 261.6, 349.2], [196.0, 246.9, 349.2, 392.0]] },
+      { id: 'bgm_crystal', name: 'เสียงสะท้อนในถ้ำคริสตัล', price: 1200, tempo: 112, wave: 'sine', chords: [[329.6, 392.0, 493.9], [293.7, 369.9, 440.0], [246.9, 293.7, 369.9], [261.6, 329.6, 392.0]] },
+      { id: 'bgm_nebula', name: 'แสงดาวเนบิวลาล่องลอย', price: 1500, tempo: 80, wave: 'sine', chords: [[196.0, 293.7, 369.9], [220.0, 329.6, 415.3], [246.9, 369.9, 440.0], [196.0, 293.7, 392.0]] },
+      { id: 'bgm_cyber', name: 'โฟกัสจังหวะไซเบอร์พังก์', price: 1800, tempo: 124, wave: 'sawtooth', chords: [[220.0, 261.6, 329.6], [196.0, 246.9, 293.7], [174.6, 220.0, 261.6], [164.8, 207.7, 246.9]] },
+      { id: 'bgm_harp', name: 'พิณกลางสายฝนในป่าใหญ่', price: 2100, tempo: 94, wave: 'sine', chords: [[261.6, 329.6, 392.0], [196.0, 246.9, 293.7], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6]] },
+      { id: 'bgm_royal', name: 'มาร์ชเกียรติยศสถาบันแพทย์', price: 2500, tempo: 118, wave: 'triangle', chords: [[293.7, 369.9, 440.0], [196.0, 246.9, 293.7], [220.0, 277.2, 329.6], [293.7, 369.9, 440.0]] },
+      { id: 'bgm_aurora', name: 'ซิมโฟนีแสงเหนือแห่งสวรรค์', price: 3200, tempo: 102, wave: 'sine', chords: [[261.6, 392.0, 493.9], [293.7, 440.0, 523.3], [329.6, 493.9, 587.3], [261.6, 392.0, 523.3]] }
+    ];
+
+    /*************************************************************************
+     * 3. VOCABULARY EXCLUSIVELY FROM "กระดูก206ชิ้น.pdf" + 10 EMPTY MSU SYSTEMS
+     *************************************************************************/
+    const BASE_SYSTEMS = [
+      {
+        id: 'skeletal',
+        name: 'Skeletal System',
+        thName: 'ระบบโครงกระดูก (กระดูก 206 ชิ้น)',
+        categories: [
+          {
+            name: '1-3. กะโหลกศีรษะ หูชั้นกลาง และโคนลิ้น (Skull, Ear & Hyoid)',
+            isLimb: false,
+            words: [
+              { en: 'Cranium', read: 'เครเนียม', th: 'กะโหลกสมอง (กลุ่มกระดูกหุ้มสมอง)', pieces: '8 ชิ้น' },
+              { en: 'Frontal', read: 'ฟรอนทัล', th: 'กระดูกหน้าผาก', pieces: '1 ชิ้น' },
+              { en: 'Parietal', read: 'พะไรอิทัล', th: 'กระดูกข้างขม่อม (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Temporal', read: 'เทมเพอรัล', th: 'กระดูกขมับ (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Occipital', read: 'อ็อกซิพพิทัล', th: 'กระดูกท้ายทอย', pieces: '1 ชิ้น' },
+              { en: 'Sphenoid', read: 'สฟีนอยด์', th: 'กระดูกรูปผีเสื้อ', pieces: '1 ชิ้น' },
+              { en: 'Ethmoid', read: 'เอธมอยด์', th: 'กระดูกตะแกรง อยู่ระหว่างเบ้าตา', pieces: '1 ชิ้น' },
+              { en: 'Facial bones', read: 'เฟเชียล โบนส์', th: 'กระดูกใบหน้า (กลุ่มกระดูกใบหน้า)', pieces: '14 ชิ้น' },
+              { en: 'Nasal', read: 'เนซัล', th: 'กระดูกจมูก (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Maxilla', read: 'แม็กซิลลา', th: 'กระดูกขากรรไกรบน (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Zygomatic', read: 'ไซโกแมทิก', th: 'กระดูกโหนกแก้ม (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Lacrimal', read: 'แลคริมัล', th: 'กระดูกน้ำตา (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Palatine', read: 'แพลาไทน์', th: 'กระดูกเพดานปาก (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Inferior nasal concha', read: 'อินฟีเรียร์ เนซัล คองคา', th: 'กระดูกม้วนในโพรงจมูกล่าง (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Vomer', read: 'โวเมอร์', th: 'กระดูกผนังกั้นโพรงจมูก', pieces: '1 ชิ้น' },
+              { en: 'Mandible', read: 'แมนดิเบิล', th: 'กระดูกขากรรไกรล่าง', pieces: '1 ชิ้น' },
+              { en: 'Malleus', read: 'แมลลีอัส', th: 'กระดูกค้อน (หูชั้นกลาง ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Incus', read: 'อิงคัส', th: 'กระดูกทั่ง (หูชั้นกลาง ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Stapes', read: 'สเตปีส', th: 'กระดูกโกลน (เล็กที่สุดในร่างกาย ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Hyoid', read: 'ไฮออยด์', th: 'กระดูกโคนลิ้น ไม่ต่อกับกระดูกชิ้นอื่น', pieces: '1 ชิ้น' }
+            ]
+          },
+          {
+            name: '4. กระดูกสันหลัง (Vertebral column)',
+            isLimb: false,
+            words: [
+              { en: 'Cervical vertebrae', read: 'เซอร์วิคัล เวอร์ทิบรี', th: 'กระดูกสันหลังส่วนคอ (C1-C7)', pieces: '7 ชิ้น' },
+              { en: 'Atlas', read: 'แอทลาส', th: 'กระดูกสันหลังส่วนคอชิ้นที่ 1 (C1)', pieces: '1 ชิ้น' },
+              { en: 'Axis', read: 'แอกซิส', th: 'กระดูกสันหลังส่วนคอชิ้นที่ 2 (C2)', pieces: '1 ชิ้น' },
+              { en: 'Thoracic vertebrae', read: 'โธแรสซิก เวอร์ทิบรี', th: 'กระดูกสันหลังส่วนอก (T1-T12)', pieces: '12 ชิ้น' },
+              { en: 'Lumbar vertebrae', read: 'ลัมบาร์ เวอร์ทิบรี', th: 'กระดูกสันหลังส่วนเอว (L1-L5)', pieces: '5 ชิ้น' },
+              { en: 'Sacrum', read: 'เซครัม', th: 'กระดูกกระเบนเหน็บ (S1-S5 เชื่อมกันเป็นชิ้นเดียว)', pieces: '1 ชิ้น' },
+              { en: 'Coccyx', read: 'ค็อกซิกซ์', th: 'กระดูกก้นกบ (Co 3-5 ชิ้นเชื่อมกันเป็นชิ้นเดียว)', pieces: '1 ชิ้น' }
+            ]
+          },
+          {
+            name: '5. ทรวงอก (Thoracic cage)',
+            isLimb: false,
+            words: [
+              { en: 'Sternum', read: 'สเตอร์นัม', th: 'กระดูกหน้าอก', pieces: '1 ชิ้น' },
+              { en: 'True ribs', read: 'ทรู ริบส์', th: 'ซี่โครงแท้ (R1-R7 ซ้าย 7 + ขวา 7)', pieces: '14 ชิ้น' },
+              { en: 'False ribs', read: 'ฟอลส์ ริบส์', th: 'ซี่โครงเทียม (R8-R10 ซ้าย 3 + ขวา 3)', pieces: '6 ชิ้น' },
+              { en: 'Floating ribs', read: 'โฟลทิง ริบส์', th: 'ซี่โครงลอย (R11-R12 ซ้าย 2 + ขวา 2)', pieces: '4 ชิ้น' }
+            ]
+          },
+          {
+            name: '6-7. กระดูกไหล่และรยางค์บน (Pectoral girdle & Upper limbs)',
+            isLimb: true,
+            words: [
+              { en: 'Clavicle', read: 'แคลวิเคิล', th: 'กระดูกไหปลาร้า (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Scapula', read: 'สแคปพิวลา', th: 'กระดูกสะบัก (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Humerus', read: 'ฮิวเมอรัส', th: 'กระดูกต้นแขน (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Radius', read: 'เรดีอัส', th: 'กระดูกปลายแขนด้านนิ้วโป้ง (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Ulna', read: 'อัลนา', th: 'กระดูกปลายแขนด้านนิ้วก้อย (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Carpals', read: 'คาร์พัลส์', th: 'กระดูกข้อมือ (รวมซ้ายขวา)', pieces: '16 ชิ้น' },
+              { en: 'Scaphoid', read: 'สแคฟฟอยด์', th: 'กระดูกรูปเรือ ข้อมือ (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Lunate', read: 'ลูเนท', th: 'กระดูกรูปพระจันทร์เสี้ยว (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Triquetrum', read: 'ไทรเควทรัม', th: 'กระดูกสามเหลี่ยม (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Pisiform', read: 'ไพซิฟอร์ม', th: 'กระดูกรูปถั่ว (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Trapezium', read: 'ทราพีซีอัม', th: 'กระดูกคางหมูใหญ่ (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Trapezoid', read: 'แทรพิซอยด์', th: 'กระดูกคางหมูเล็ก (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Capitate', read: 'แคพิเทท', th: 'กระดูกหัวโต (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Hamate', read: 'แฮเมท', th: 'กระดูกรูปตะขอ (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Metacarpals', read: 'เมทาคาร์พัลส์', th: 'กระดูกฝ่ามือ (MC1-MC5 ซ้าย 5 + ขวา 5)', pieces: '10 ชิ้น' },
+              { en: 'Proximal phalanges', read: 'พร็อกซิมัล ฟะแลนจีส', th: 'กระดูกนิ้วท่อนโคน (PP ซ้าย 5 + ขวา 5)', pieces: '10 ชิ้น' },
+              { en: 'Middle phalanges', read: 'มิดเดิล ฟะแลนจีส', th: 'กระดูกนิ้วท่อนกลาง (MP ซ้าย 4 + ขวา 4 นิ้วโป้งไม่มี)', pieces: '8 ชิ้น' },
+              { en: 'Distal phalanges', read: 'ดิสทัล ฟะแลนจีส', th: 'กระดูกนิ้วท่อนปลาย (DP ซ้าย 5 + ขวา 5)', pieces: '10 ชิ้น' }
+            ]
+          },
+          {
+            name: '8-9. กระดูกเชิงกรานและรยางค์ล่าง (Pelvic girdle & Lower limbs)',
+            isLimb: true,
+            words: [
+              { en: 'Hip bone', read: 'ฮิป โบน', th: 'กระดูกสะโพก / Os coxae (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Os coxae', read: 'ออส ค็อกซี', th: 'กระดูกเชิงกรานแต่ละข้าง (เกิดจาก 3 ส่วนเชื่อมกัน)', pieces: '2 ชิ้น' },
+              { en: 'Ilium', read: 'อิลลีอัม', th: 'ส่วนปีกสะโพก (ส่วนประกอบของกระดูกสะโพก)', pieces: 'ส่วนย่อย' },
+              { en: 'Ischium', read: 'อิสคีอัม', th: 'ส่วนก้น ใช้รับน้ำหนักตอนนั่ง', pieces: 'ส่วนย่อย' },
+              { en: 'Pubis', read: 'พิวบิส', th: 'ส่วนหัวหน่าว', pieces: 'ส่วนย่อย' },
+              { en: 'Femur', read: 'ฟีเมอร์', th: 'กระดูกต้นขา ยาวที่สุดในร่างกาย (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Patella', read: 'พะเทลลา', th: 'กระดูกสะบ้าเข่า (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Tibia', read: 'ทิบบีอา', th: 'กระดูกหน้าแข้ง (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Fibula', read: 'ฟิบบิวลา', th: 'กระดูกน่อง (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Tarsals', read: 'ทาร์ซัลส์', th: 'กระดูกข้อเท้า (รวมซ้ายขวา)', pieces: '14 ชิ้น' },
+              { en: 'Talus', read: 'เทลัส', th: 'กระดูกข้อเท้า (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Calcaneus', read: 'แคลเคนีอัส', th: 'กระดูกส้นเท้า (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Navicular', read: 'นะวิคคิวลาร์', th: 'กระดูกรูปเรือ ข้อเท้า (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Cuboid', read: 'คิวบอยด์', th: 'กระดูกลูกบาศก์ (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Medial cuneiform', read: 'มีเดียล คิวนีอิฟอร์ม', th: 'กระดูกรูปลิ่มด้านใน (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Intermediate cuneiform', read: 'อินเทอร์มีดิเอท คิวนีอิฟอร์ม', th: 'กระดูกรูปลิ่มตรงกลาง (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Lateral cuneiform', read: 'แลเทอรัล คิวนีอิฟอร์ม', th: 'กระดูกรูปลิ่มด้านนอก (ซ้าย 1 + ขวา 1)', pieces: '2 ชิ้น' },
+              { en: 'Metatarsals', read: 'เมทาทาร์ซัลส์', th: 'กระดูกฝ่าเท้า (MT1-MT5 ซ้าย 5 + ขวา 5)', pieces: '10 ชิ้น' }
+            ]
+          },
+          {
+            name: 'ตัวย่อและศัพท์หลักท้ายเอกสาร (Anatomical Abbreviations)',
+            isLimb: false,
+            words: [
+              { en: 'Axial skeleton', read: 'แอกเซียล สเกลลิทัน', th: 'กระดูกแกนกลางลำตัว', pieces: '80 ชิ้น' },
+              { en: 'Appendicular skeleton', read: 'แอพเพนดิคคิวลาร์ สเกลลิทัน', th: 'กระดูกรยางค์', pieces: '126 ชิ้น' },
+              { en: 'Cervical', read: 'เซอร์วิคัล', th: 'ตัวย่อ C: กระดูกสันหลังส่วนคอ (C1-C7)', pieces: '7 ชิ้น' },
+              { en: 'Thoracic', read: 'โธแรสซิก', th: 'ตัวย่อ T / Th: กระดูกสันหลังส่วนอก (T1-T12)', pieces: '12 ชิ้น' },
+              { en: 'Lumbar', read: 'ลัมบาร์', th: 'ตัวย่อ L: กระดูกสันหลังส่วนเอว (L1-L5)', pieces: '5 ชิ้น' },
+              { en: 'Sacral', read: 'เซครัล', th: 'ตัวย่อ S: กระดูกกระเบนเหน็บ (S1-S5)', pieces: '1 ชิ้น' },
+              { en: 'Coccygeal', read: 'ค็อกซิเจียล', th: 'ตัวย่อ Co: กระดูกก้นกบ', pieces: '1 ชิ้น' },
+              { en: 'Rib', read: 'ริบ', th: 'ตัวย่อ R: ซี่โครง R1-R12', pieces: '24 ชิ้น' },
+              { en: 'Metacarpal', read: 'เมทาคาร์พัล', th: 'ตัวย่อ MC: กระดูกฝ่ามือ MC1-MC5', pieces: '10 ชิ้น' },
+              { en: 'Metatarsal', read: 'เมทาทาร์ซัล', th: 'ตัวย่อ MT: กระดูกฝ่าเท้า MT1-MT5', pieces: '10 ชิ้น' },
+              { en: 'Proximal phalanx', read: 'พร็อกซิมัล ฟะแลงซ์', th: 'ตัวย่อ PP: กระดูกนิ้วท่อนโคน', pieces: '20 ชิ้น' },
+              { en: 'Middle phalanx', read: 'มิดเดิล ฟะแลงซ์', th: 'ตัวย่อ MP: กระดูกนิ้วท่อนกลาง', pieces: '16 ชิ้น' },
+              { en: 'Distal phalanx', read: 'ดิสทัล ฟะแลงซ์', th: 'ตัวย่อ DP: กระดูกนิ้วท่อนปลาย (ท่อนที่มีเล็บ)', pieces: '20 ชิ้น' },
+              { en: 'Digit', read: 'ดิจิท', th: 'ตัวย่อ D1-D5: นิ้วที่ 1-5 (โป้ง ชี้ กลาง นาง ก้อย)', pieces: 'นิ้วมือ/เท้า' }
+            ]
+          }
+        ]
+      },
+      { id: 'muscular', name: 'Muscular System', thName: 'ระบบกล้ามเนื้อ (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'nervous', name: 'Nervous System', thName: 'ระบบประสาท (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'cardiovascular', name: 'Cardiovascular System', thName: 'ระบบหัวใจและหลอดเลือด (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'respiratory', name: 'Respiratory System', thName: 'ระบบหายใจ (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'digestive', name: 'Digestive System', thName: 'ระบบย่อยอาหาร (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'urinary', name: 'Urinary System', thName: 'ระบบทางเดินปัสสาวะ (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'reproductive', name: 'Reproductive System', thName: 'ระบบสืบพันธุ์ (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'endocrine', name: 'Endocrine System', thName: 'ระบบต่อมไร้ท่อ (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'lymphatic', name: 'Lymphatic & Immune System', thName: 'ระบบน้ำเหลืองและภูมิคุ้มกัน (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] },
+      { id: 'integumentary', name: 'Integumentary System', thName: 'ระบบปกคลุมร่างกาย (รองรับนำเข้าไฟล์เพิ่ม)', categories: [] }
+    ];
+
+    const TITLES = [
+      { id: 'title_novice', name: 'นักศึกษาแพทย์ฝึกหัด', tier: 0, desc: 'ฉายาเริ่มต้นสำหรับผู้เข้าศึกษาวิชากายวิภาคศาสตร์', check: () => true },
+      { id: 'title_b10', name: 'ผู้เพียรพยายาม', tier: 1, desc: 'สะสมเหรียญทองแดงครบ 10 เหรียญ', check: (st) => countMedals(st).bronze >= 10 },
+      { id: 'title_s5', name: 'ผู้ไม่ยอมแพ้', tier: 2, desc: 'สะสมเหรียญเงินครบ 5 เหรียญ', check: (st) => countMedals(st).silver >= 5 },
+      { id: 'title_s10', name: 'ราชาคำศัพท์', tier: 3, desc: 'สะสมเหรียญเงินครบ 10 เหรียญ', check: (st) => countMedals(st).silver >= 10 },
+      { id: 'title_g2', name: 'ตำนานบทใหม่', tier: 4, desc: 'สะสมเหรียญทองครบ 2 เหรียญ', check: (st) => countMedals(st).gold >= 2 },
+      { id: 'title_g5', name: 'พราวดั่งเพชร', tier: 5, desc: 'สะสมเหรียญทองครบ 5 เหรียญ', check: (st) => countMedals(st).gold >= 5 },
+      { id: 'title_r1', name: 'ไร้ที่เปรียบ', tier: 6, desc: 'สะสมเหรียญรุ้งครบ 1 เหรียญ', check: (st) => countMedals(st).rainbow >= 1 },
+      { id: 'title_r3', name: 'อรุณนิรันดร', tier: 7, desc: 'สะสมเหรียญรุ้งครบ 3 เหรียญ', check: (st) => countMedals(st).rainbow >= 3 },
+      { id: 'title_all_b', name: 'มือใหม่อันดับ1', tier: 1, desc: 'สะสมเหรียญทองแดงครบทุกเหรียญในเกม', check: (st) => countMedals(st).bronze >= countMedals(st).totalSystems },
+      { id: 'title_all_s', name: 'ผู้ชนะตลอดกาล', tier: 2, desc: 'สะสมเหรียญเงินครบทุกเหรียญในเกม', check: (st) => countMedals(st).silver >= countMedals(st).totalSystems },
+      { id: 'title_all_g', name: 'เทพจุติ', tier: 4, desc: 'สะสมเหรียญทองครบทุกเหรียญในเกม', check: (st) => countMedals(st).gold >= countMedals(st).totalSystems },
+      { id: 'title_all_r', name: 'อนันต์แห่งความรู้', tier: 7, desc: 'สะสมเหรียญรุ้งครบทุกเหรียญในเกม', check: (st) => countMedals(st).rainbow >= countMedals(st).totalSystems }
+    ];
+
+    /*************************************************************************
+     * 4. PERSISTENT SAVE STORAGE (SAFARI SAFE + BACKUP EXPORT/IMPORT)
+     *************************************************************************/
+    const STORAGE_KEY = 'msu_anatomy_save_v1';
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createDefaultState() {
+      return {
+        coins: 1200,
+        musicOn: true,
+        sfxOn: true,
+        equippedTitle: 'title_novice',
+        equippedBgm: 'bgm_ocean',
+        ownedBgms: ['bgm_ocean'],
+        equippedSfx: 'sfx_soft',
+        ownedSfxs: ['sfx_soft'],
+        equippedBg: 'bg_ocean',
+        ownedBgs: ['bg_ocean'],
+        equippedRipple: 'rip_water',
+        ownedRipples: ['rip_water'],
+        customSystems: [],
+        stats: { totalGames: 0, totalWins: 0, onlineSeconds: 0 },
+        history: [],
+        achievements: {},
+        dailyQuests: { dateKey: '', onlineTodaySec: 0, items: [] }
+      };
+    }
+
+    let state = loadState();
+    let previewTitle = null;
+    let previewBg = null;
+    let previewRipple = null;
+
+    let ui = {
+      screen: 'lobby',
+      selectedSystemId: null,
+      selectedCategoryIndex: null,
+      difficulty: 'easy',
+      questionCount: 5,
+      hubTab: 'titles',
+      shopTab: 'bg',
+      achSystemId: 'skeletal',
+      importTab: 'file'
+    };
+
+    let game = null;
+    let pendingImportRows = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        return { ...createDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function exportSaveBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MSU_Anatomy_Backup_${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูลเซฟเรียบร้อยแล้ว', 'success');
+    }
+
+    function triggerImportSaveBackup() {
+      const input = document.getElementById('backup-file-input');
+      input.value = '';
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (typeof parsed.coins !== 'number' || !parsed.stats) {
+            showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง', 'warn');
+            return;
+          }
+          state = { ...createDefaultState(), ...parsed };
+          saveState();
+          playSfx('ding');
+          showToast('กู้คืนข้อมูลเหรียญ ความสำเร็จ และคำศัพท์เรียบร้อยแล้ว!', 'success');
+          closeModal();
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์สำรองข้อมูลได้', 'warn');
+        }
+      };
+      input.click();
+    }
+
+    function getAllSystems() {
+      const merged = JSON.parse(JSON.stringify(BASE_SYSTEMS));
+      if (Array.isArray(state.customSystems)) {
+        state.customSystems.forEach((cs) => {
+          const existing = merged.find((s) => s.name.toLowerCase() === cs.name.toLowerCase() || s.id === cs.id);
+          if (existing) {
+            cs.categories.forEach((cc) => {
+              const exCat = existing.categories.find((c) => c.name.toLowerCase() === cc.name.toLowerCase());
+              if (exCat) {
+                const seen = new Set(exCat.words.map((w) => w.en.toLowerCase()));
+                cc.words.forEach((w) => {
+                  if (!seen.has(w.en.toLowerCase())) exCat.words.push(w);
+                });
+              } else {
+                existing.categories.push(cc);
+              }
+            });
+          } else {
+            merged.push(cs);
+          }
+        });
+      }
+      return merged;
+    }
+
+    function getSystemCategoriesWithAll(system) {
+      const baseCats = system.categories.map((c, idx) => ({ ...c, origIndex: idx, isAll: false }));
+      const allWords = [];
+      const seen = new Set();
+      baseCats.forEach((c) => {
+        c.words.forEach((w) => {
+          if (!seen.has(w.en.toLowerCase())) {
+            seen.add(w.en.toLowerCase());
+            allWords.push(w);
+          }
+        });
+      });
+      if (baseCats.length > 0) {
+        baseCats.push({
+          name: 'ทุกส่วน',
+          thSub: 'รวมคำศัพท์ทั้งหมดในระบบ ' + system.name,
+          isLimb: true,
+          isAll: true,
+          origIndex: 'ALL',
+          words: allWords
+        });
+      }
+      return baseCats;
+    }
+
+    /*************************************************************************
+     * 5. DAILY QUESTS & ACHIEVEMENTS
+     *************************************************************************/
+    const QUEST_POOL = [
+      { tier: 'ง่าย', reward: 60, type: 'play_any', target: 1, label: 'เข้าเล่นโหมดใดก็ได้ให้จบ 1 รอบ' },
+      { tier: 'ง่าย', reward: 80, type: 'win_any', target: 1, label: 'เอาชนะการทดสอบ (มากกว่า 70%) จำนวน 1 รอบ' },
+      { tier: 'ง่าย', reward: 75, type: 'correct_words', target: 12, label: 'สะสมการพิมพ์คำศัพท์ถูกต้อง 12 คำ' },
+      { tier: 'ง่าย', reward: 70, type: 'online_sec', target: 300, label: 'ออนไลน์ฝึกฝนในเกมครบ 5 นาที' },
+      { tier: 'กลาง', reward: 150, type: 'win_any', target: 2, label: 'เอาชนะการทดสอบ (มากกว่า 70%) จำนวน 2 รอบ' },
+      { tier: 'กลาง', reward: 160, type: 'correct_words', target: 30, label: 'สะสมการพิมพ์คำศัพท์ถูกต้อง 30 คำ' },
+      { tier: 'กลาง', reward: 180, type: 'streak', target: 8, label: 'ทำโบนัสตอบถูกต่อเนื่องให้ถึง 8 ข้อติดกัน' },
+      { tier: 'กลาง', reward: 170, type: 'online_sec', target: 900, label: 'ออนไลน์ฝึกฝนในเกมครบ 15 นาที' },
+      { tier: 'ยาก', reward: 320, type: 'win_hard', target: 1, label: 'เอาชนะในระดับ Hard หรือ Impossible จำนวน 1 รอบ' },
+      { tier: 'ยาก', reward: 350, type: 'correct_words', target: 50, label: 'สะสมการพิมพ์คำศัพท์ถูกต้อง 50 คำ' },
+      { tier: 'ยาก', reward: 380, type: 'streak', target: 15, label: 'ทำโบนัสตอบถูกต่อเนื่องให้ถึง 15 ข้อติดกัน' },
+      { tier: 'ยาก', reward: 340, type: 'online_sec', target: 1800, label: 'ออนไลน์ฝึกฝนในเกมครบ 30 นาที' }
+    ];
+
+    function ensureDailyQuests() {
+      const today = getTodayKey();
+      if (state.dailyQuests.dateKey !== today || !state.dailyQuests.items.length) {
+        const easy = QUEST_POOL.filter((q) => q.tier === 'ง่าย').sort(() => Math.random() - 0.5).slice(0, 2);
+        const med = QUEST_POOL.filter((q) => q.tier === 'กลาง').sort(() => Math.random() - 0.5).slice(0, 1);
+        const hard = QUEST_POOL.filter((q) => q.tier === 'ยาก').sort(() => Math.random() - 0.5).slice(0, 2);
+        const chosen = [...easy, ...med, ...hard].map((q, i) => ({
+          id: 'dq_' + today + '_' + i,
+          tier: q.tier, reward: q.reward, type: q.type, target: q.target, label: q.label,
+          progress: 0, claimed: false
+        }));
+        state.dailyQuests = { dateKey: today, onlineTodaySec: 0, items: chosen };
+        saveState();
+      }
+    }
+
+    function updateDailyQuestProgress(eventType, amount = 1) {
+      ensureDailyQuests();
+      let changed = false;
+      state.dailyQuests.items.forEach((q) => {
+        if (q.claimed) return;
+        if (q.type === eventType) {
+          if (eventType === 'streak' || eventType === 'online_sec') q.progress = Math.max(q.progress, amount);
+          else q.progress += amount;
+          changed = true;
+        }
+      });
+      if (changed) saveState();
+    }
+
+    function ensureAchRecord(sysId) {
+      if (!state.achievements[sysId]) {
+        state.achievements[sysId] = {
+          wins35: 0,
+          claimed: { bronze: false, silver: false, gold: false, rainbow: false }
+        };
+      }
+      return state.achievements[sysId];
+    }
+
+    function countMedals(st = state) {
+      const systems = getAllSystems();
+      let bronze = 0, silver = 0, gold = 0, rainbow = 0;
+      systems.forEach((s) => {
+        const rec = st.achievements[s.id];
+        if (rec && rec.claimed) {
+          if (rec.claimed.bronze) bronze++;
+          if (rec.claimed.silver) silver++;
+          if (rec.claimed.gold) gold++;
+          if (rec.claimed.rainbow) rainbow++;
+        }
+      });
+      return { bronze, silver, gold, rainbow, totalSystems: systems.length };
+    }
+
+    /*************************************************************************
+     * 6. PROCEDURAL WEB AUDIO ENGINE (CHOCOLATE, HONEY, 10 BGM, 10 KEY SFX)
+     *************************************************************************/
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playClickSoundByType(soundType) {
+      if (!state.sfxOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      if (soundType === 'choco') {
+        const osc1 = audioCtx.createOscillator();
+        const g1 = audioCtx.createGain();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(1480, now);
+        osc1.frequency.exponentialRampToValueAtTime(310, now + 0.045);
+        g1.gain.setValueAtTime(0.16, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc1.connect(g1); g1.connect(audioCtx.destination);
+        osc1.start(now); osc1.stop(now + 0.055);
+
+        const osc2 = audioCtx.createOscillator();
+        const g2 = audioCtx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(195, now + 0.01);
+        osc2.frequency.exponentialRampToValueAtTime(105, now + 0.09);
+        g2.gain.setValueAtTime(0.14, now + 0.01);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc2.connect(g2); g2.connect(audioCtx.destination);
+        osc2.start(now + 0.01); osc2.stop(now + 0.1);
+      } else if (soundType === 'honey') {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.11);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.16);
+        g.gain.setValueAtTime(0.13, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.18);
+      } else if (soundType === 'crystal' || soundType === 'rainbow') {
+        [1318.5, 1760].forEach((f, i) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, now + i * 0.03);
+          g.gain.setValueAtTime(0.09, now + i * 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.03 + 0.22);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + i * 0.03); o.stop(now + i * 0.03 + 0.23);
+        });
+      } else if (soundType === 'zap') {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(980, now);
+        o.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        g.gain.setValueAtTime(0.1, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.09);
+      } else if (soundType === 'chime' || soundType === 'leaf') {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(soundType === 'chime' ? 1046.5 : 880, now);
+        g.gain.setValueAtTime(0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.19);
+      } else if (soundType === 'cosmic' || soundType === 'lava') {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(soundType === 'cosmic' ? 440 : 220, now);
+        o.frequency.exponentialRampToValueAtTime(120, now + 0.15);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.17);
+      } else {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(540, now);
+        o.frequency.exponentialRampToValueAtTime(860, now + 0.075);
+        g.gain.setValueAtTime(0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.085);
+      }
+    }
+
+    function playSfx(kind = 'key', customPackId = null) {
+      if (!state.sfxOn) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      if (kind === 'key') {
+        const pack = SHOP_SFX_PACKS.find((p) => p.id === (customPackId || state.equippedSfx)) || SHOP_SFX_PACKS[0];
+        if (pack.kind === 'choco') { playClickSoundByType('choco'); return; }
+        if (pack.kind === 'honey') { playClickSoundByType('honey'); return; }
+        if (pack.kind === 'crystal') { playClickSoundByType('crystal'); return; }
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+
+        const configs = {
+          soft: { type: 'sine', f1: 520, f2: 460, dur: 0.06 },
+          mech: { type: 'square', f1: 920, f2: 340, dur: 0.045 },
+          bubble: { type: 'sine', f1: 420, f2: 780, dur: 0.08 },
+          piano: { type: 'triangle', f1: 587.3, f2: 587.3, dur: 0.14 },
+          marimba: { type: 'sine', f1: 698.5, f2: 698.5, dur: 0.11 },
+          harp: { type: 'triangle', f1: 784.0, f2: 780.0, dur: 0.18 },
+          scifi: { type: 'sawtooth', f1: 660, f2: 280, dur: 0.07 }
+        };
+        const cfg = configs[pack.kind] || configs.soft;
+        osc.type = cfg.type;
+        osc.frequency.setValueAtTime(cfg.f1 + (Math.random() * 24 - 12), now);
+        osc.frequency.exponentialRampToValueAtTime(cfg.f2, now + cfg.dur);
+        gain.gain.setValueAtTime(0.085, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + cfg.dur);
+        osc.start(now); osc.stop(now + cfg.dur + 0.01);
+      } else if (kind === 'ding') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1318.5, now + 0.08);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now); osc.stop(now + 0.36);
+      } else if (kind === 'wrong') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(145, now + 0.22);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (kind === 'finish') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, now + idx * 0.09);
+          g.gain.setValueAtTime(0.14, now + idx * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+          o.start(now + idx * 0.09); o.stop(now + idx * 0.09 + 0.46);
+        });
+      }
+    }
+
+    function startBgmLoop(previewPackId = null) {
+      stopBgmLoop();
+      if (!state.musicOn && !previewPackId) return;
+      const pack = SHOP_BGM_PACKS.find((p) => p.id === (previewPackId || state.equippedBgm)) || SHOP_BGM_PACKS[0];
+      const intervalMs = Math.round((60 / pack.tempo) * 500);
+      bgmTimer = setInterval(() => {
+        if (!state.musicOn && !previewPackId) return;
+        initAudio();
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const chordIdx = Math.floor(bgmStep / 4) % pack.chords.length;
+        const chord = pack.chords[chordIdx];
+        const note = chord[bgmStep % chord.length];
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = pack.wave;
+        osc.frequency.setValueAtTime(note, now);
+        gain.gain.setValueAtTime(0.026, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.48);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.5);
+
+        if (bgmStep % 4 === 0) {
+          const bassOsc = audioCtx.createOscillator();
+          const bassGain = audioCtx.createGain();
+          bassOsc.type = 'sine';
+          bassOsc.frequency.setValueAtTime(chord[0] / 2, now);
+          bassGain.gain.setValueAtTime(0.024, now);
+          bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+          bassOsc.connect(bassGain); bassGain.connect(audioCtx.destination);
+          bassOsc.start(now); bassOsc.stop(now + 1.45);
+        }
+        bgmStep++;
+      }, intervalMs);
+    }
+
+    function stopBgmLoop() {
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    }
+
+    function speakEnglishWord(word) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(word);
+          utter.lang = 'en-US';
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        } else {
+          playSfx('ding');
+        }
+      } catch (e) {
+        playSfx('ding');
+      }
+    }
+
+    /*************************************************************************
+     * 7. HIGH-DPI RIPPLE ENGINE & 18 FULL-SCREEN ANIMATED BACKGROUNDS
+     *************************************************************************/
+    function showToast(message, variant = 'info') {
+      const layer = document.getElementById('toast-layer');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900/95 border-sky-400 text-sky-100',
+        warn: 'bg-red-950/95 border-red-400 text-red-100',
+        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100',
+        gold: 'bg-amber-950/95 border-amber-400 text-amber-100'
+      };
+      el.className = `px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-semibold shadow-2xl animate-pop flex items-center gap-2 ${styles[variant] || styles.info}`;
+      el.innerHTML = `${SVG.icon(variant === 'warn' ? 'info' : 'check', 'w-4 h-4')}<span>${message}</span>`;
+      layer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    const ripples = [];
+    const burstParticles = [];
+    let bgAnimTime = 0;
+
+    function setupCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      ['bg-canvas', 'burst-canvas', 'ripple-canvas'].forEach((id) => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        c.width = Math.floor(window.innerWidth * dpr);
+        c.height = Math.floor(window.innerHeight * dpr);
+        c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+    }
+
+    window.addEventListener('resize', setupCanvases);
+    window.addEventListener('pointerdown', (e) => {
+      initAudio();
+      const activeRippleId = previewRipple || state.equippedRipple;
+      const theme = SHOP_CLICK_EFFECTS.find((r) => r.id === activeRippleId) || SHOP_CLICK_EFFECTS[0];
+      playClickSoundByType(theme.sound);
+
+      const droplets = [];
+      for (let i = 0; i < 7; i++) {
+        const ang = (Math.PI * 2 * i) / 7 + (Math.random() * 0.4 - 0.2);
+        const spd = (theme.style === 'honey' || theme.style === 'choco') ? (1.1 + Math.random() * 1.4) : (1.8 + Math.random() * 2.4);
+        droplets.push({
+          x: e.clientX, y: e.clientY,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+          r: (theme.style === 'honey' || theme.style === 'choco') ? (3.2 + Math.random() * 2.2) : (2.2 + Math.random() * 1.8)
+        });
+      }
+      ripples.push({ x: e.clientX, y: e.clientY, age: 0, maxAge: 44, theme, droplets });
+    });
+
+    function spawnCheckmarkBurst() {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.36;
+      for (let i = 0; i < 16; i++) {
+        const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.25;
+        const spd = 2.8 + Math.random() * 4.5;
+        burstParticles.push({
+          kind: 'check', x: cx, y: cy,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+          size: 16 + Math.random() * 12, age: 0, maxAge: 46,
+          color: i % 2 === 0 ? '#4ade80' : '#a7f3d0'
+        });
+      }
+    }
+
+    function spawnCelebrationBurst(isRainbow = false) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const colors = isRainbow
+        ? ['#f43f5e', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#8b5cf6', '#ec4899']
+        : ['#fef08a', '#facc15', '#f59e0b', '#ffffff'];
+      for (let i = 0; i < 42; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 6.5;
+        burstParticles.push({
+          kind: i % 3 === 0 ? 'check' : 'star', x: cx, y: cy,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2,
+          size: 12 + Math.random() * 14, age: 0, maxAge: 65,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function renderAllCanvases() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bgAnimTime += 0.018;
+
+      const bgCanvas = document.getElementById('bg-canvas');
+      const activeBgId = previewBg || state.equippedBg || 'bg_ocean';
+      drawThemeBackground(bgCanvas.getContext('2d'), w, h, activeBgId, bgAnimTime);
+
+      const burstCtx = document.getElementById('burst-canvas').getContext('2d');
+      burstCtx.clearRect(0, 0, w, h);
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.age++;
+        const alpha = Math.max(0, 1 - p.age / p.maxAge);
+        burstCtx.save();
+        burstCtx.globalAlpha = alpha * 0.9;
+        burstCtx.strokeStyle = p.color; burstCtx.fillStyle = p.color;
+        burstCtx.lineWidth = 3.2; burstCtx.lineCap = 'round'; burstCtx.lineJoin = 'round';
+        if (p.kind === 'check') {
+          burstCtx.beginPath();
+          burstCtx.moveTo(p.x - p.size * 0.45, p.y);
+          burstCtx.lineTo(p.x - p.size * 0.1, p.y + p.size * 0.38);
+          burstCtx.lineTo(p.x + p.size * 0.5, p.y - p.size * 0.4);
+          burstCtx.stroke();
+        } else {
+          burstCtx.beginPath(); burstCtx.arc(p.x, p.y, p.size * 0.26, 0, Math.PI * 2); burstCtx.fill();
+        }
+        burstCtx.restore();
+        if (p.age >= p.maxAge) burstParticles.splice(i, 1);
+      }
+
+      const rctx = document.getElementById('ripple-canvas').getContext('2d');
+      rctx.clearRect(0, 0, w, h);
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.age++;
+        const t = r.age / r.maxAge;
+        const alpha = Math.pow(1 - t, 1.3);
+
+        if (t < 0.35) {
+          const coreAlpha = (1 - t / 0.35) * 0.9;
+          const coreR = (r.theme.style === 'choco' || r.theme.style === 'honey') ? 24 * (1 + t * 0.8) : 18 * (1 + t);
+          const grad = rctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, coreR);
+          grad.addColorStop(0, r.theme.c1); grad.addColorStop(0.55, r.theme.c2); grad.addColorStop(1, 'rgba(0,0,0,0)');
+          rctx.save(); rctx.globalAlpha = coreAlpha; rctx.fillStyle = grad;
+          rctx.beginPath(); rctx.arc(r.x, r.y, coreR, 0, Math.PI * 2); rctx.fill(); rctx.restore();
+        }
+
+        [0, 0.14, 0.28].forEach((delay, idx) => {
+          const localT = t - delay;
+          if (localT <= 0) return;
+          const radius = localT * (72 - idx * 11);
+          const ringAlpha = Math.max(0, (1 - localT) * (0.95 - idx * 0.16));
+
+          rctx.save(); rctx.globalAlpha = ringAlpha * 0.5; rctx.strokeStyle = '#020617';
+          rctx.lineWidth = (3.4 - idx * 0.5) + 1.5; rctx.beginPath();
+          if (r.theme.style === 'diamond') {
+            rctx.moveTo(r.x, r.y - radius); rctx.lineTo(r.x + radius, r.y); rctx.lineTo(r.x, r.y + radius); rctx.lineTo(r.x - radius, r.y); rctx.closePath();
+          } else { rctx.arc(r.x, r.y, radius + 0.8, 0, Math.PI * 2); }
+          rctx.stroke(); rctx.restore();
+
+          rctx.save(); rctx.globalAlpha = ringAlpha;
+          rctx.strokeStyle = idx === 0 ? r.theme.c1 : idx === 1 ? r.theme.c2 : r.theme.c3;
+          rctx.lineWidth = (r.theme.style === 'choco' || r.theme.style === 'honey') ? (3.8 - idx * 0.6) : (2.8 - idx * 0.45);
+          rctx.beginPath();
+          if (r.theme.style === 'diamond') {
+            rctx.moveTo(r.x, r.y - radius); rctx.lineTo(r.x + radius, r.y); rctx.lineTo(r.x, r.y + radius); rctx.lineTo(r.x - radius, r.y); rctx.closePath();
+          } else { rctx.arc(r.x, r.y, radius, 0, Math.PI * 2); }
+          rctx.stroke(); rctx.restore();
+        });
+
+        r.droplets.forEach((d) => {
+          d.x += d.vx; d.y += d.vy;
+          d.vy += (r.theme.style === 'honey' || r.theme.style === 'choco') ? 0.11 : 0.18;
+          rctx.save(); rctx.globalAlpha = alpha * 0.92; rctx.fillStyle = r.theme.c2; rctx.strokeStyle = r.theme.c1; rctx.lineWidth = 1.2;
+          rctx.beginPath(); rctx.arc(d.x, d.y, d.r * (1 - t * 0.45), 0, Math.PI * 2); rctx.fill(); rctx.stroke(); rctx.restore();
+        });
+
+        if (r.age >= r.maxAge) ripples.splice(i, 1);
+      }
+
+      requestAnimationFrame(renderAllCanvases);
+    }
+
+    function drawThemeBackground(ctx, w, h, bgId, t) {
+      if (bgId === 'bg_ocean') {
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.56);
+        const sun = ctx.createRadialGradient(w * 0.78, h * 0.22, 8, w * 0.78, h * 0.22, 130);
+        sun.addColorStop(0, 'rgba(254,249,195,0.95)'); sun.addColorStop(1, 'rgba(253,224,71,0)');
+        ctx.fillStyle = sun; ctx.fillRect(0, 0, w, h * 0.6);
+        [
+          { y: 0.52, amp: 7, freq: 0.012, speed: 1.4, color: '#0369a1' },
+          { y: 0.63, amp: 10, freq: 0.015, speed: 2.0, color: '#0284c7' },
+          { y: 0.75, amp: 13, freq: 0.018, speed: 2.6, color: '#0ea5e9' },
+          { y: 0.88, amp: 15, freq: 0.022, speed: 3.2, color: '#06b6d4' }
+        ].forEach((wl) => {
+          ctx.fillStyle = wl.color; ctx.beginPath(); ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 24) ctx.lineTo(x, h * wl.y + Math.sin(x * wl.freq + t * wl.speed) * wl.amp);
+          ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+        });
+      } else if (bgId === 'bg_sakura') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#3b0764'); g.addColorStop(0.5, '#be185d'); g.addColorStop(1, '#fbcfe8');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 42; i++) {
+          const px = ((i * 173 + t * (28 + (i % 5) * 8)) % (w + 60)) - 30;
+          const py = ((i * 97 + t * (35 + (i % 4) * 10)) % (h + 60)) - 30;
+          ctx.save(); ctx.translate(px, py); ctx.rotate(t * 1.5 + i);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(244,114,182,0.85)';
+          ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      } else if (bgId === 'bg_aurora') {
+        ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, w, h);
+        for (let b = 0; b < 3; b++) {
+          const grad = ctx.createLinearGradient(0, h * 0.1, 0, h * 0.65);
+          grad.addColorStop(0, 'rgba(16,185,129,0)'); grad.addColorStop(0.5, b === 1 ? 'rgba(168,85,247,0.38)' : 'rgba(16,185,129,0.45)'); grad.addColorStop(1, 'rgba(6,182,212,0)');
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(0, h * 0.65);
+          for (let x = 0; x <= w; x += 30) ctx.lineTo(x, h * (0.25 + b * 0.08) + Math.sin(x * 0.008 + t * (1.1 + b * 0.3)) * 38);
+          ctx.lineTo(w, h * 0.65); ctx.fill();
+        }
+        ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * 0.72); ctx.lineTo(w * 0.35, h * 0.55); ctx.lineTo(w * 0.7, h * 0.68); ctx.lineTo(w, h * 0.52); ctx.lineTo(w, h); ctx.fill();
+      } else if (bgId === 'bg_cyber') {
+        ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+        const sun = ctx.createLinearGradient(0, h * 0.12, 0, h * 0.52);
+        sun.addColorStop(0, '#f43f5e'); sun.addColorStop(1, '#facc15');
+        ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.48, 95, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, h * 0.48, w, h * 0.52);
+        ctx.strokeStyle = 'rgba(34,211,238,0.45)'; ctx.lineWidth = 1.5;
+        for (let r = 1; r <= 8; r++) {
+          const y = h * 0.48 + Math.pow(r / 8, 1.8) * (h * 0.52) + ((t * 25) % 24);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        for (let c = -8; c <= 8; c++) { ctx.beginPath(); ctx.moveTo(w * 0.5 + c * 28, h * 0.48); ctx.lineTo(w * 0.5 + c * 140, h); ctx.stroke(); }
+      } else if (bgId === 'bg_volcano') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#090d16'); g.addColorStop(0.5, '#7f1d1d'); g.addColorStop(1, '#ea580c');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 45; i++) {
+          const sx = (i * 137 + Math.sin(t + i) * 25) % w;
+          const sy = h - ((i * 83 + t * 55) % h);
+          ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#fb923c';
+          ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (bgId === 'bg_ice') {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#082f49'); g.addColorStop(0.5, '#0284c7'); g.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        for (let p = 0; p < 8; p++) { ctx.beginPath(); ctx.moveTo(p * (w / 7), 0); ctx.lineTo(p * (w / 7) + 55, h * (0.28 + (p % 3) * 0.08)); ctx.lineTo(p * (w / 7) + 110, 0); ctx.fill(); }
+      } else if (bgId === 'bg_reef') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#042f2e'); g.addColorStop(0.6, '#0f766e'); g.addColorStop(1, '#134e4a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 35; i++) {
+          const bx = (i * 149 + Math.sin(t * 1.2 + i) * 18) % w;
+          const by = h - ((i * 71 + t * 32) % h);
+          ctx.strokeStyle = 'rgba(103,232,249,0.55)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(bx, by, 3 + (i % 5), 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (bgId === 'bg_autumn') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#451a03'); g.addColorStop(0.55, '#b45309'); g.addColorStop(1, '#f59e0b');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 36; i++) {
+          const lx = ((i * 167 + t * 34) % (w + 40)) - 20;
+          const ly = ((i * 89 + t * 42) % (h + 40)) - 20;
+          ctx.save(); ctx.translate(lx, ly); ctx.rotate(t * 2 + i);
+          ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#facc15';
+          ctx.beginPath(); ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      } else if (bgId === 'bg_palace') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#422006'); g.addColorStop(0.5, '#a16207'); g.addColorStop(1, '#fef08a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 40; i++) {
+          const gx = (i * 191) % w;
+          const gy = h - ((i * 67 + t * 24) % h);
+          ctx.fillStyle = 'rgba(254,249,195,0.75)';
+          ctx.beginPath(); ctx.arc(gx, gy, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (bgId === 'bg_infinity') {
+        ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+        const cx = w * 0.5, cy = h * 0.5;
+        for (let r = 1; r <= 6; r++) {
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * (r % 2 === 0 ? 0.35 : -0.35));
+          ctx.strokeStyle = `hsla(${(r * 55 + t * 40) % 360}, 90%, 65%, 0.55)`;
+          ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, r * 58, r * 26, 0.3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+      } else if (bgId === 'bg_blackhole') {
+        ctx.fillStyle = '#030712'; ctx.fillRect(0, 0, w, h);
+        const cx = w * 0.5, cy = h * 0.48;
+        const glow = ctx.createRadialGradient(cx, cy, 35, cx, cy, Math.min(w, h) * 0.45);
+        glow.addColorStop(0, '#000000'); glow.addColorStop(0.24, '#f97316'); glow.addColorStop(0.45, '#7e22ce'); glow.addColorStop(1, 'rgba(3,7,18,0)');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.25);
+        ctx.strokeStyle = 'rgba(251,191,36,0.75)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(0, 0, 195, 42, 0.2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.fill();
+      } else if (bgId === 'bg_space' || bgId === 'bg_stars') {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#090d16'); g.addColorStop(0.5, bgId === 'bg_space' ? '#2e1065' : '#0f172a'); g.addColorStop(1, '#020617');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 65; i++) {
+          const sx = (i * 197.3) % w; const sy = (i * 89.7) % h;
+          const pulse = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.5 + i));
+          ctx.fillStyle = `rgba(255,255,255,${pulse})`;
+          ctx.beginPath(); ctx.arc(sx, sy, (i % 3 === 0 ? 2 : 1.2), 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (bgId === 'bg_mountain') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#1e1b4b'); g.addColorStop(0.45, '#be185d'); g.addColorStop(0.75, '#fb923c'); g.addColorStop(1, '#1e293b');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * 0.62); ctx.lineTo(w * 0.28, h * 0.34); ctx.lineTo(w * 0.55, h * 0.58); ctx.lineTo(w * 0.82, h * 0.28); ctx.lineTo(w, h * 0.54); ctx.lineTo(w, h); ctx.fill();
+      } else if (bgId === 'bg_desert') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(0.55, '#312e81'); g.addColorStop(1, '#78350f');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(w * 0.8, h * 0.22, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(0, h); ctx.quadraticCurveTo(w * 0.35, h * 0.58, w * 0.7, h * 0.76); ctx.quadraticCurveTo(w * 0.88, h * 0.66, w, h * 0.72); ctx.lineTo(w, h); ctx.fill();
+      } else if (bgId === 'bg_city') {
+        ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+        for (let b = 0; b < 18; b++) {
+          const bw = w / 16; const bh = h * (0.25 + ((b * 37) % 45) / 100); const bx = b * (w / 17);
+          ctx.fillStyle = b % 2 === 0 ? '#1e1b4b' : '#0f172a'; ctx.fillRect(bx, h - bh, bw, bh);
+          ctx.fillStyle = b % 3 === 0 ? '#38bdf8' : '#f472b6';
+          ctx.fillRect(bx + 8, h - bh + 14, 6, 6); ctx.fillRect(bx + 22, h - bh + 28, 6, 6);
+        }
+      } else if (bgId === 'bg_road') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#38bdf8'); g.addColorStop(0.52, '#fde68a'); g.addColorStop(0.53, '#15803d'); g.addColorStop(1, '#14532d');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.moveTo(w * 0.46, h * 0.52); ctx.lineTo(w * 0.54, h * 0.52); ctx.lineTo(w * 0.85, h); ctx.lineTo(w * 0.15, h); ctx.fill();
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#1e293b'); g.addColorStop(1, '#0f172a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 8;
+        ctx.fillRect(w * 0.18, h * 0.15, w * 0.64, h * 0.48); ctx.strokeRect(w * 0.18, h * 0.15, w * 0.64, h * 0.48);
+      }
+    }
+
+    /*************************************************************************
+     * 8. DIRECT PDF, EXCEL (.XLSX/.XLS), CSV, TXT & JSON PARSER ENGINE
+     *************************************************************************/
+    const SYSTEM_KEYWORDS = [
+      { id: 'skeletal', name: 'Skeletal System', keys: ['skeletal', 'skeleton', 'bone', 'skull', 'กระดูก', 'กะโหลก', 'รยางค์'] },
+      { id: 'muscular', name: 'Muscular System', keys: ['muscular', 'muscle', 'กล้ามเนื้อ'] },
+      { id: 'nervous', name: 'Nervous System', keys: ['nervous', 'nerve', 'brain', 'cranial', 'ประสาท', 'สมอง', 'ไขสันหลัง'] },
+      { id: 'cardiovascular', name: 'Cardiovascular System', keys: ['cardio', 'vascular', 'heart', 'artery', 'vein', 'หัวใจ', 'หลอดเลือด'] },
+      { id: 'respiratory', name: 'Respiratory System', keys: ['respiratory', 'lung', 'trachea', 'หายใจ', 'ปอด'] },
+      { id: 'digestive', name: 'Digestive System', keys: ['digestive', 'stomach', 'intestine', 'liver', 'ย่อยอาหาร', 'ทางเดินอาหาร'] },
+      { id: 'urinary', name: 'Urinary System', keys: ['urinary', 'renal', 'kidney', 'ปัสสาวะ', 'ไต'] },
+      { id: 'reproductive', name: 'Reproductive System', keys: ['reproductive', 'ovary', 'testis', 'สืบพันธุ์'] },
+      { id: 'endocrine', name: 'Endocrine System', keys: ['endocrine', 'gland', 'hormone', 'ต่อมไร้ท่อ'] },
+      { id: 'lymphatic', name: 'Lymphatic & Immune System', keys: ['lymphatic', 'immune', 'spleen', 'น้ำเหลือง', 'ภูมิคุ้มกัน'] },
+      { id: 'integumentary', name: 'Integumentary System', keys: ['integumentary', 'skin', 'dermis', 'ปกคลุมร่างกาย', 'ผิวหนัง'] }
+    ];
+
+    function detectSystemFromContext(hintText) {
+      const lower = (hintText || '').toLowerCase();
+      for (const sys of SYSTEM_KEYWORDS) {
+        if (sys.keys.some((k) => lower.includes(k))) return sys.name;
+      }
+      return 'Skeletal System';
+    }
+
+    function detectCategoryFromContext(hintText, defaultCat = 'หมวดนำเข้าจากเอกสาร') {
+      const lower = (hintText || '').toLowerCase();
+      if (/skull|head|cranial|facial|ศีรษะ|กะโหลก|ใบหน้า/.test(lower)) return 'กะโหลกศีรษะและใบหน้า (Skull & Facial)';
+      if (/thorax|chest|rib|sternum|spine|vertebra|อก|ซี่โครง|สันหลัง/.test(lower)) return 'อกและกระดูกสันหลัง (Thorax & Spine)';
+      if (/upper limb|arm|hand|carpal|humerus|radius|ulna|รยางค์บน|แขน|มือ/.test(lower)) return 'รยางค์บน (Upper Limb)';
+      if (/lower limb|leg|foot|tarsal|femur|tibia|fibula|pelvis|รยางค์ล่าง|ขา|เท้า|เชิงกราน/.test(lower)) return 'รยางค์ล่าง (Lower Limb)';
+      if (/whole|all|ทั่วร่างกาย/.test(lower)) return 'ทั่วร่างกาย (Whole Body)';
+      return defaultCat;
+    }
+
+    async function extractPdfTextWithPdfJs(arrayBuffer) {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          let lastY = null;
+          let line = '';
+          content.items.forEach((item) => {
+            const y = item.transform ? Math.round(item.transform[5]) : 0;
+            if (lastY !== null && Math.abs(y - lastY) > 6) {
+              fullText += line.trim() + '\n';
+              line = '';
+            }
+            line += item.str + ' ';
+            lastY = y;
+          });
+          if (line.trim()) fullText += line.trim() + '\n';
+        }
+        return fullText;
+      }
+      return '';
+    }
+
+    async function extractExcelRows(arrayBuffer) {
+      if (window.XLSX) {
+        const wb = window.XLSX.read(arrayBuffer, { type: 'array' });
+        const rows = [];
+        wb.SheetNames.forEach((sheetName) => {
+          const sheet = wb.Sheets[sheetName];
+          const aoa = window.XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          aoa.forEach((r) => {
+            const cleaned = r.map((c) => String(c || '').trim()).filter(Boolean);
+            if (cleaned.length) rows.push({ sheetName, cells: cleaned });
+          });
+        });
+        return rows;
+      }
+      return [];
+    }
+
+    function smartParseLinesToVocab(lines, fileName = '') {
+      const defaultSystem = detectSystemFromContext(fileName);
+      let currentCat = detectCategoryFromContext(fileName, 'หมวดนำเข้าจากไฟล์');
+      const results = [];
+      const seen = new Set();
+
+      lines.forEach((rawLine) => {
+        const line = String(rawLine || '').replace(/\s+/g, ' ').trim();
+        if (!line || line.length < 2) return;
+
+        if (!/[A-Za-z]{3,}/.test(line) && /ศีรษะ|กะโหลก|อก|สันหลัง|รยางค์บน|รยางค์ล่าง|แขน|ขา|เชิงกราน|มือ|เท้า/.test(line)) {
+          currentCat = detectCategoryFromContext(line, line);
+          return;
+        }
+
+        let sys = defaultSystem;
+        let cat = currentCat;
+        let en = '';
+        let read = '';
+        let th = '';
+
+        const delimParts = line.split(/\t|\||,|;/).map((s) => s.trim()).filter(Boolean);
+        if (delimParts.length >= 4 && /[A-Za-z]/.test(delimParts[0]) && /[A-Za-z]/.test(delimParts[2])) {
+          sys = delimParts[0];
+          cat = delimParts[1];
+          en = delimParts[2];
+          th = delimParts[3];
+        } else if (delimParts.length >= 2) {
+          const enIdx = delimParts.findIndex((p) => /^[A-Za-z][A-Za-z0-9\s\-()']{1,45}$/.test(p) && !/^(no|number|id|english|term|word)$/i.test(p));
+          if (enIdx !== -1) {
+            en = delimParts[enIdx];
+            const thPart = delimParts.find((p, idx) => idx !== enIdx && /[\u0E00-\u0E7F]/.test(p));
+            th = thPart || delimParts[enIdx + 1] || 'คำศัพท์กายวิภาค';
+          }
+        }
+
+        if (!en) {
+          // Support format: "(คำอ่าน) English term คำแปล" or "English term (คำอ่าน) คำแปล"
+          const mReadFirst = line.match(/^\(([\u0E00-\u0E7F\s\-]+)\)\s*([A-Za-z][A-Za-z\s\-]{1,42}?)(?:\s+[A-Z0-9\-]+)?\s+([\u0E00-\u0E7F].*)$/);
+          if (mReadFirst) {
+            read = mReadFirst[1].trim();
+            en = mReadFirst[2].trim();
+            th = mReadFirst[3].trim();
+          } else {
+            const m = line.match(/^(?:\d+[\.\)\-\s]*)?([A-Za-z][A-Za-z\s\-']{1,42}?)(?:\s*\(([\u0E00-\u0E7F\s\-]+)\))?(?:\s*[\-\:\=\u0E00-\u0E7F]\s*([\u0E00-\u0E7F].*))?$/);
+            if (m && m[1]) {
+              const candidate = m[1].trim();
+              if (candidate.length >= 3 && !/^(page|table|total|system|anatomy|bone|bones|no|some|lovers|try|positions|that|they|handle)$/i.test(candidate)) {
+                en = candidate;
+                read = (m[2] || '').trim();
+                th = (m[3] || '').trim() || 'คำศัพท์กายวิภาค';
+              }
+            }
+          }
+        }
+
+        if (en && en.length >= 3 && en.length <= 48 && !seen.has(en.toLowerCase())) {
+          seen.add(en.toLowerCase());
+          results.push({ system: sys, category: cat, en, read, th: th || 'คำศัพท์กายวิภาค', pieces: '' });
+        }
+      });
+
+      return results;
+    }
+
+    /*************************************************************************
+     * 9. DIFFICULTY CONFIG & PARTICLE ANIMATOR
+     *************************************************************************/
+    const DIFFICULTIES = {
+      easy: {
+        id: 'easy', label: 'Easy', thLabel: 'ระดับง่าย',
+        border: 'border-emerald-400', bg: 'bg-emerald-950/75', text: 'text-emerald-300',
+        maxListens: Infinity, secPerQuestion: 0, canPeek: true, showAnswerOnWrong: true, baseCoin: 3,
+        desc: 'สามารถกดดูเฉลยคำศัพท์ขณะฟังเสียงได้ ฟังเสียงวนได้ไม่จำกัดรอบ และไม่จำกัดเวลาในการทำ ได้รับข้อละ 3 เหรียญ (โบนัสสูงสุด 6 เหรียญ/ข้อ)'
+      },
+      medium: {
+        id: 'medium', label: 'Medium', thLabel: 'ระดับปานกลาง',
+        border: 'border-amber-400', bg: 'bg-amber-950/75', text: 'text-amber-300',
+        maxListens: 7, secPerQuestion: 30, canPeek: false, showAnswerOnWrong: true, baseCoin: 5,
+        desc: 'ไม่สามารถดูคำศัพท์ขณะฟังได้ ฟังเสียงได้สูงสุด 7 รอบ จำกัดเวลา 5-50 นาที (5 นาทีต่อ 10 ข้อ) แสดงเฉลยหากตอบผิด ได้รับข้อละ 5 เหรียญ (โบนัสสูงสุด 10 เหรียญ/ข้อ)'
+      },
+      hard: {
+        id: 'hard', label: 'Hard', thLabel: 'ระดับยาก',
+        border: 'border-rose-500', bg: 'bg-rose-950/75', text: 'text-rose-300',
+        maxListens: 3, secPerQuestion: 24, canPeek: false, showAnswerOnWrong: false, baseCoin: 10,
+        desc: 'ไม่สามารถดูคำศัพท์ขณะฟังได้ ฟังเสียงได้สูงสุด 3 รอบ จำกัดเวลา 4-40 นาที (4 นาทีต่อ 10 ข้อ) ไม่แสดงเฉลยหากตอบผิด ได้รับข้อละ 10 เหรียญ (โบนัสสูงสุด 18 เหรียญ/ข้อ)'
+      },
+      impossible: {
+        id: 'impossible', label: 'Impossible', thLabel: 'ระดับอิมพอสซิเบิ้ล',
+        border: 'border-purple-500', bg: 'bg-gradient-to-br from-slate-950/90 via-purple-950/85 to-black/95', text: 'text-purple-300',
+        maxListens: 1, secPerQuestion: 18, canPeek: false, showAnswerOnWrong: false, baseCoin: 12,
+        desc: 'ไม่สามารถดูคำศัพท์ขณะทำได้ ฟังเสียงได้เพียง 1 รอบเท่านั้น จำกัดเวลา 3-30 นาที (3 นาทีต่อ 10 ข้อ) ไม่แสดงเฉลยหากตอบผิด ได้รับข้อละ 12 เหรียญ (โบนัสสูงสุด 25 เหรียญ/ข้อ)'
+      }
+    };
+
+    function getCoinPerCorrect(diffId, streakCount) {
+      if (diffId === 'easy') return streakCount >= 15 ? 6 : streakCount >= 10 ? 5 : streakCount >= 3 ? 4 : 3;
+      if (diffId === 'medium') return streakCount >= 15 ? 10 : streakCount >= 10 ? 8 : streakCount >= 3 ? 6 : 5;
+      if (diffId === 'hard') return streakCount >= 15 ? 18 : streakCount >= 10 ? 15 : streakCount >= 3 ? 12 : 10;
+      return streakCount >= 15 ? 25 : streakCount >= 10 ? 20 : streakCount >= 3 ? 15 : 12;
+    }
+
+    let diffCardAnimFrame = null;
+    function startDifficultyCardParticles() {
+      if (diffCardAnimFrame) cancelAnimationFrame(diffCardAnimFrame);
+      const cards = ['easy', 'medium', 'hard', 'impossible'];
+      const states = {};
+      cards.forEach((d) => {
+        const items = [];
+        for (let i = 0; i < 14; i++) {
+          items.push({ x: Math.random(), y: Math.random(), vy: 0.004 + Math.random() * 0.005, size: 8 + Math.random() * 6, kind: i % 2, rot: Math.random() * Math.PI * 2 });
+        }
+        states[d] = items;
+      });
+
+      function tick() {
+        if (ui.screen !== 'setup') return;
+        cards.forEach((d) => {
+          const canvas = document.getElementById('diff-canvas-' + d);
+          if (!canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+            canvas.width = Math.floor(rect.width);
+            canvas.height = Math.floor(rect.height);
+          }
+          const ctx = canvas.getContext('2d');
+          const cw = canvas.width, ch = canvas.height;
+          ctx.clearRect(0, 0, cw, ch);
+
+          states[d].forEach((p) => {
+            p.y += p.vy; p.rot += 0.02;
+            if (p.y > 1.1) { p.y = -0.1; p.x = Math.random(); }
+            ctx.save(); ctx.translate(p.x * cw, p.y * ch); ctx.rotate(p.rot); ctx.globalAlpha = 0.55;
+            if (d === 'easy') {
+              if (p.kind === 0) {
+                ctx.fillStyle = '#22c55e';
+                for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.arc(0, -p.size * 0.38, p.size * 0.34, 0, Math.PI * 2); ctx.fill(); }
+              } else {
+                ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.4;
+                ctx.beginPath(); ctx.moveTo(-p.size * 0.4, 0); ctx.lineTo(-p.size * 0.1, p.size * 0.35); ctx.lineTo(p.size * 0.45, -p.size * 0.35); ctx.stroke();
+              }
+            } else if (d === 'medium') {
+              if (p.kind === 0) {
+                ctx.fillStyle = '#facc15'; ctx.beginPath();
+                for (let s = 0; s < 5; s++) {
+                  const a1 = (s * 4 * Math.PI) / 5 - Math.PI / 2;
+                  if (s === 0) ctx.moveTo(Math.cos(a1) * p.size * 0.6, Math.sin(a1) * p.size * 0.6);
+                  else ctx.lineTo(Math.cos(a1) * p.size * 0.6, Math.sin(a1) * p.size * 0.6);
+                }
+                ctx.closePath(); ctx.fill();
+              } else {
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2); ctx.stroke();
+              }
+            } else if (d === 'hard') {
+              if (p.kind === 0) {
+                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(0, -p.size * 0.65); ctx.quadraticCurveTo(p.size * 0.55, 0, 0, p.size * 0.6); ctx.quadraticCurveTo(-p.size * 0.55, 0, 0, -p.size * 0.65); ctx.fill();
+              } else {
+                ctx.fillStyle = '#f87171'; ctx.fillRect(-1.5, -p.size * 0.5, 3, p.size * 0.65); ctx.beginPath(); ctx.arc(0, p.size * 0.38, 1.8, 0, Math.PI * 2); ctx.fill();
+              }
+            } else {
+              if (p.kind === 0) {
+                ctx.strokeStyle = '#090d16'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(-p.size * 0.45, -p.size * 0.45); ctx.lineTo(p.size * 0.45, p.size * 0.45); ctx.moveTo(p.size * 0.45, -p.size * 0.45); ctx.lineTo(-p.size * 0.45, p.size * 0.45); ctx.stroke();
+              } else {
+                ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, -p.size * 0.1, p.size * 0.42, 0, Math.PI * 2); ctx.fill();
+                ctx.fillRect(-p.size * 0.25, p.size * 0.18, p.size * 0.5, p.size * 0.25);
+              }
+            }
+            ctx.restore();
+          });
+        });
+        diffCardAnimFrame = requestAnimationFrame(tick);
+      }
+      diffCardAnimFrame = requestAnimationFrame(tick);
+    }
+
+    /*************************************************************************
+     * 10. SCREEN RENDERERS
+     *************************************************************************/
+    function getActiveTitleObj() {
+      const tid = previewTitle || state.equippedTitle;
+      return TITLES.find((t) => t.id === tid) || TITLES[0];
+    }
+
+    function toggleFullScreen() {
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      } catch (e) {}
+    }
+
+    function renderTopLeftTitleAndStatsBar() {
+      const tObj = getActiveTitleObj();
+      const isPreviewing = Boolean(previewTitle || previewBg || previewRipple);
+      return `
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openRecordsHubModal('titles')" class="flex items-center gap-2.5 bg-slate-950/85 hover:bg-slate-900 border border-sky-400/40 rounded-2xl px-3.5 py-2 shadow-xl backdrop-blur-md transition active:scale-95">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0">
+              ${SVG.icon('crown', 'w-5 h-5')}
+            </div>
+            <div class="text-left">
+              <div class="flex items-center gap-1">
+                ${SVG.wings(tObj.tier)}
+                <span class="text-xs sm:text-sm font-extrabold tracking-wide title-tier-${tObj.tier}">${tObj.name}</span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <div class="flex items-center gap-1">
+                  ${SVG.coin(16)}
+                  <span class="font-mono-code text-xs sm:text-sm font-bold text-amber-300">${state.coins.toLocaleString()}</span>
+                </div>
+                <span class="text-[11px] text-slate-400">| ฉายา &amp; สถิติ/ประวัติ</span>
+              </div>
+            </div>
+          </button>
+          ${isPreviewing ? `
+            <button onclick="cancelAllPreviews()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-lg border border-rose-300/60 animate-pulse">
+              ยกเลิกลองใส่
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function cancelAllPreviews() {
+      previewTitle = null; previewBg = null; previewRipple = null;
+      renderScreen();
+      showToast('ยกเลิกการลองใส่ทั้งหมดแล้ว', 'info');
+    }
+
+    function renderScreen() {
+      const root = document.getElementById('app-root');
+      if (ui.screen === 'lobby') root.innerHTML = renderLobbyScreen();
+      else if (ui.screen === 'categories') root.innerHTML = renderCategoriesScreen();
+      else if (ui.screen === 'setup') { root.innerHTML = renderSetupScreen(); startDifficultyCardParticles(); }
+      else if (ui.screen === 'gameplay') root.innerHTML = renderGameplayScreen();
+      else if (ui.screen === 'summary') root.innerHTML = renderSummaryScreen();
+    }
+
+    function renderLobbyScreen() {
+      const systems = getAllSystems();
+      return `
+        <div class="w-full h-full flex flex-col justify-between p-3 sm:p-4">
+          <div class="flex items-start justify-between gap-2">
+            ${renderTopLeftTitleAndStatsBar()}
+            <div class="flex items-center gap-2">
+              <button onclick="toggleFullScreen()" title="เต็มหน้าจอ" class="p-2.5 rounded-2xl bg-slate-950/85 hover:bg-slate-900 border border-white/15 text-slate-300 hover:text-sky-300 shadow-lg backdrop-blur-md transition active:scale-95">
+                ${SVG.icon('fullscreen', 'w-4 h-4 sm:w-5 sm:h-5')}
+              </button>
+              <button onclick="openVocabImportModal('file')" class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-sky-600/90 hover:bg-sky-500 border border-sky-300/60 text-white font-semibold text-xs sm:text-sm shadow-lg backdrop-blur-md transition active:scale-95">
+                ${SVG.icon('upload', 'w-4 h-4')}
+                <span>นำเข้าไฟล์ PDF / Excel เพิ่ม</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 flex items-center justify-between my-2 min-h-0">
+            <div class="hidden md:flex flex-col max-w-xs bg-slate-950/70 border border-white/15 rounded-3xl p-4 backdrop-blur-md shadow-2xl">
+              <span class="text-[11px] uppercase tracking-widest text-sky-300 font-semibold">Faculty of Medicine MSU</span>
+              <h1 class="text-2xl font-extrabold text-white mt-0.5 leading-tight">MSU Anatomy Master</h1>
+              <p class="text-xs text-slate-300 mt-2 leading-relaxed">บรรจุคลังคำศัพท์จากเอกสาร <span class="text-amber-300 font-semibold">"กระดูก 206 ชิ้น"</span> ครบทุกหมวดหมู่ และพร้อมรองรับการนำเข้าไฟล์ PDF / Excel ของระบบอื่นๆ เพิ่มเติมได้ตลอดเวลาโดยข้อมูลเดิมไม่สูญหาย</p>
+            </div>
+
+            <div class="w-full md:w-[54%] lg:w-[48%] h-full max-h-[68vh] bg-slate-950/75 border border-sky-400/30 rounded-3xl p-3 backdrop-blur-md shadow-2xl flex flex-col">
+              <div class="flex items-center justify-between px-2 pb-2 border-b border-white/10">
+                <span class="text-xs sm:text-sm font-bold text-sky-300">เลือกระบบกายวิภาคศาสตร์ (${systems.length} ระบบ)</span>
+                <span class="text-[11px] text-slate-400">คลิกเลือกระบบเพื่อเริ่มฝึก</span>
+              </div>
+              <div class="flex-1 overflow-y-auto pr-1 mt-2 space-y-2">
+                ${systems.map((sys) => {
+                  const allCat = getSystemCategoriesWithAll(sys).find((c) => c.isAll);
+                  const totalWords = allCat ? allCat.words.length : 0;
+                  return `
+                    <button onclick="selectSystem('${sys.id}')" class="w-full group flex items-center justify-between p-3 rounded-2xl bg-slate-900/85 hover:bg-sky-900/75 border ${totalWords > 0 ? 'border-sky-400/30' : 'border-white/10 opacity-85'} hover:border-sky-400 transition text-left active:scale-[0.99]">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl ${totalWords > 0 ? 'bg-sky-500/25 border-sky-400/50 text-sky-300' : 'bg-slate-800 border-white/10 text-slate-400'} border flex items-center justify-center shrink-0 group-hover:bg-sky-400 group-hover:text-slate-950 transition">
+                          ${SVG.icon('bone', 'w-5 h-5')}
+                        </div>
+                        <div class="truncate">
+                          <div class="text-sm sm:text-base font-bold text-white group-hover:text-sky-200 truncate">${sys.name}</div>
+                          <div class="text-xs text-slate-400 truncate">${sys.thName}</div>
+                        </div>
+                      </div>
+                      <div class="px-2.5 py-1 rounded-xl ${totalWords > 0 ? 'bg-sky-950 text-amber-300 border border-amber-400/30' : 'bg-slate-800 text-slate-400'} font-mono-code text-xs font-bold shrink-0 ml-2">
+                        ${totalWords > 0 ? totalWords + ' คำ' : 'รอไฟล์ PDF'}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-2 sm:gap-4">
+            ${[
+              { label: 'การตั้งค่า', icon: 'settings', fn: 'openSettingsModal()' },
+              { label: 'ความสำเร็จ', icon: 'trophy', fn: 'openAchievementsModal()' },
+              { label: 'ภารกิจ', icon: 'quest', fn: 'openQuestsModal()' },
+              { label: 'ร้านค้า', icon: 'shop', fn: 'openShopModal()' },
+              { label: 'ช่วยเหลือ', icon: 'help', fn: 'openHelpModal()' }
+            ].map((btn) => `
+              <button onclick="${btn.fn}" class="flex-1 max-w-[155px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-slate-950/85 hover:bg-sky-950/90 border border-white/15 hover:border-sky-400/70 text-slate-100 hover:text-sky-300 font-semibold text-xs sm:text-sm shadow-xl backdrop-blur-md transition active:scale-95">
+                ${SVG.icon(btn.icon, 'w-4 h-4 sm:w-5 sm:h-5 text-sky-400')}
+                <span>${btn.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSystem(sysId) { ui.selectedSystemId = sysId; ui.screen = 'categories'; renderScreen(); }
+
+    function renderCategoriesScreen() {
+      const sys = getAllSystems().find((s) => s.id === ui.selectedSystemId);
+      if (!sys) { ui.screen = 'lobby'; return renderLobbyScreen(); }
+      const cats = getSystemCategoriesWithAll(sys);
+
+      return `
+        <div class="w-full h-full flex flex-col justify-between p-3 sm:p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 bg-slate-950/85 border border-sky-400/40 rounded-2xl px-4 py-2.5 shadow-xl backdrop-blur-md">
+              <button onclick="ui.screen='lobby'; renderScreen()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 transition">
+                ${SVG.icon('back', 'w-5 h-5')}
+              </button>
+              <div>
+                <h2 class="text-base sm:text-xl font-extrabold text-white leading-tight">${sys.name}</h2>
+                <p class="text-xs text-sky-300">${sys.thName}</p>
+              </div>
+            </div>
+            <button onclick="openVocabImportModal('file')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-sky-600/90 hover:bg-sky-500 border border-sky-300/60 text-white font-semibold text-xs shadow-lg">
+              ${SVG.icon('upload', 'w-4 h-4')}
+              <span>นำเข้าคำศัพท์เข้าระบบนี้</span>
+            </button>
+          </div>
+
+          <div class="flex-1 flex items-center justify-center my-3 min-h-0">
+            ${cats.length === 0 ? `
+              <div class="max-w-md bg-slate-950/90 border border-sky-400/40 rounded-3xl p-6 text-center shadow-2xl">
+                <h3 class="text-lg font-extrabold text-white mb-2">ยังไม่มีคำศัพท์ใน ${sys.name}</h3>
+                <p class="text-xs text-slate-300 mb-4 leading-relaxed">ระบบนี้กำลังรอไฟล์คำศัพท์ของคุณ สามารถกดปุ่มด้านล่างเพื่อนำเข้าไฟล์ PDF หรือ Excel ของระบบนี้ได้ทันที</p>
+                <button onclick="openVocabImportModal('file')" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
+                  นำเข้าไฟล์ PDF / Excel ตอนนี้
+                </button>
+              </div>
+            ` : `
+              <div class="w-full max-w-4xl max-h-full overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3 p-2">
+                ${cats.map((c) => `
+                  <button onclick="selectCategory('${c.origIndex}')" class="p-4 rounded-3xl ${c.isAll ? 'bg-gradient-to-br from-sky-900/90 to-indigo-950/90 border-2 border-sky-400' : 'bg-slate-950/85 hover:bg-slate-900 border border-white/15 hover:border-sky-400'} shadow-xl backdrop-blur-md flex flex-col justify-between text-left transition active:scale-95 min-h-[108px]">
+                    <div>
+                      <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${c.isAll ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-sky-300'}">
+                        ${c.isAll ? 'รวมทั้งหมด' : 'หมวดย่อย'}
+                      </span>
+                      <div class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">${c.name}</div>
+                    </div>
+                    <div class="flex items-center justify-between mt-3 pt-2 border-t border-white/10">
+                      <span class="text-xs text-slate-400">จำนวนคำศัพท์</span>
+                      <span class="font-mono-code text-sm font-bold text-amber-300">${c.words.length} คำ</span>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="text-center text-xs text-slate-300">เลือกหมวดหมู่ที่ต้องการทดสอบ หรือเลือก "ทุกส่วน" เพื่อรวมคำศัพท์ทั้งหมดในระบบนี้</div>
+        </div>
+      `;
+    }
+
+    function selectCategory(origIndex) {
+      ui.selectedCategoryIndex = origIndex === 'ALL' ? 'ALL' : Number(origIndex);
+      const sys = getAllSystems().find((s) => s.id === ui.selectedSystemId);
+      const cats = getSystemCategoriesWithAll(sys);
+      const cat = cats.find((c) => c.origIndex === ui.selectedCategoryIndex);
+      const maxQ = getMaxQuestionsForCategory(cat);
+      ui.questionCount = Math.min(Math.max(5, ui.questionCount), maxQ);
+      ui.screen = 'setup';
+      renderScreen();
+    }
+
+    function getMaxQuestionsForCategory(cat) {
+      const count = cat ? cat.words.length : 5;
+      if (cat && /whole|ทั่วร่างกาย/i.test(cat.name)) return Math.min(10, Math.max(5, count));
+      if (cat && cat.isLimb) return Math.min(100, Math.max(5, count));
+      return Math.max(5, count);
+    }
+
+    function renderSetupScreen() {
+      const sys = getAllSystems().find((s) => s.id === ui.selectedSystemId);
+      const cats = getSystemCategoriesWithAll(sys);
+      const cat = cats.find((c) => c.origIndex === ui.selectedCategoryIndex);
+      const maxQ = getMaxQuestionsForCategory(cat);
+      const diffObj = DIFFICULTIES[ui.difficulty];
+      const estSeconds = diffObj.secPerQuestion * ui.questionCount;
+      const estTimeText = estSeconds === 0 ? 'ไม่จำกัดเวลา' : `${Math.floor(estSeconds / 60)} นาที ${estSeconds % 60 > 0 ? (estSeconds % 60) + ' วินาที' : ''}`;
+
+      return `
+        <div class="w-full h-full flex gap-3 p-3 sm:p-4 overflow-hidden">
+          <div class="w-[26%] h-full bg-slate-950/85 border border-sky-400/40 rounded-3xl p-3.5 shadow-2xl backdrop-blur-md flex flex-col justify-between">
+            <div>
+              <button onclick="ui.screen='categories'; renderScreen()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold transition mb-3">
+                ${SVG.icon('back', 'w-4 h-4')}
+                <span>เปลี่ยนหมวด</span>
+              </button>
+              <div class="text-[11px] uppercase tracking-wider text-sky-400 font-bold">${sys.name}</div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white mt-1 leading-snug">${cat.name}</h2>
+              <p class="text-xs text-slate-400 mt-1">${sys.thName}</p>
+            </div>
+
+            <div class="space-y-2 bg-slate-900/90 border border-white/10 rounded-2xl p-3">
+              <div class="flex justify-between text-xs"><span class="text-slate-400">ศัพท์ในหมวด:</span><span class="font-mono-code font-bold text-white">${cat.words.length} คำ</span></div>
+              <div class="flex justify-between text-xs"><span class="text-slate-400">โหมดที่เลือก:</span><span class="font-bold ${diffObj.text}">${diffObj.label}</span></div>
+              <div class="flex justify-between text-xs"><span class="text-slate-400">เวลาทำข้อสอบ:</span><span class="font-bold text-amber-300">${estTimeText}</span></div>
+            </div>
+          </div>
+
+          <div class="w-[74%] h-full bg-slate-950/85 border border-white/15 rounded-3xl p-3.5 shadow-2xl backdrop-blur-md flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-slate-200 mb-2">เลือกระดับความยาก</div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                ${['easy', 'medium', 'hard', 'impossible'].map((dKey) => {
+                  const d = DIFFICULTIES[dKey];
+                  const selected = ui.difficulty === dKey;
+                  return `
+                    <div onclick="ui.difficulty='${dKey}'; renderScreen()" class="relative overflow-hidden cursor-pointer rounded-2xl border-2 ${d.border} ${d.bg} p-2.5 transition ${selected ? 'ring-2 ring-white scale-[1.01]' : 'opacity-80 hover:opacity-100'}">
+                      <canvas id="diff-canvas-${dKey}" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                      <div class="relative z-10 flex flex-col justify-between h-full min-h-[96px]">
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 rounded-md border-2 border-white/80 flex items-center justify-center ${selected ? 'bg-white text-slate-950' : 'bg-black/40'}">
+                              ${selected ? SVG.icon('check', 'w-3.5 h-3.5') : ''}
+                            </div>
+                            <span class="font-extrabold text-sm sm:text-base ${d.text}">${d.label}</span>
+                          </div>
+                          <button type="button" onclick="event.stopPropagation(); openDifficultyInfoModal('${dKey}')" class="w-6 h-6 rounded-full bg-black/50 hover:bg-black/80 border border-white/40 flex items-center justify-center text-white text-xs font-bold">i</button>
+                        </div>
+                        <div class="mt-2">
+                          <div class="text-[11px] font-semibold text-white/90">${d.thLabel}</div>
+                          <div class="text-[11px] text-slate-300 mt-0.5">ฟัง ${d.maxListens === Infinity ? 'ไม่จำกัด' : d.maxListens + ' รอบ'} | ${d.baseCoin} เหรียญ/ข้อ</div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-sky-400/30 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="flex-1 w-full">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs sm:text-sm font-bold text-white">เลือกจำนวนข้อ (5 - ${maxQ} ข้อ)</span>
+                  <span class="text-[11px] text-sky-300">ปรับทีละ 1 ข้อหรือพิมพ์ตัวเลขทางขวา</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="adjustQuestionCount(-1, ${maxQ})" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">-</button>
+                  <input type="range" min="5" max="${maxQ}" step="1" value="${ui.questionCount}" oninput="setQuestionCount(this.value, ${maxQ})" class="flex-1 accent-sky-400 cursor-pointer" />
+                  <button onclick="adjustQuestionCount(1, ${maxQ})" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs text-slate-400">จำนวน:</span>
+                <input type="number" min="5" max="${maxQ}" value="${ui.questionCount}" onchange="setQuestionCount(this.value, ${maxQ})" class="w-20 px-2.5 py-2 rounded-xl bg-slate-950 border-2 border-sky-400 text-center font-mono-code font-bold text-base text-white focus:outline-none" />
+                <span class="text-xs text-slate-300">ข้อ</span>
+              </div>
+            </div>
+
+            <button onclick="startNewGame()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-500/25 border border-emerald-200/60 transition active:scale-[0.99]">
+              เริ่มเกมทันที (${ui.questionCount} ข้อ)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function adjustQuestionCount(delta, maxQ) { setQuestionCount(ui.questionCount + delta, maxQ); }
+    function setQuestionCount(val, maxQ) {
+      let n = parseInt(val, 10);
+      if (isNaN(n)) n = 5;
+      ui.questionCount = Math.max(5, Math.min(maxQ, n));
+      renderScreen();
+    }
+
+    function openDifficultyInfoModal(dKey) {
+      const d = DIFFICULTIES[dKey];
+      openModal(`
+        <div class="w-full max-w-md rounded-3xl border-2 ${d.border} bg-slate-950 p-5 shadow-2xl animate-pop">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xl font-extrabold ${d.text}">${d.label} (${d.thLabel})</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white">${SVG.icon('close', 'w-5 h-5')}</button>
+          </div>
+          <p class="text-sm text-slate-200 leading-relaxed mb-4">${d.desc}</p>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">เข้าใจแล้ว</button>
+        </div>
+      `);
+    }
+
+    /*************************************************************************
+     * 11. GAMEPLAY ENGINE & IN-GAME KEYBOARD
+     *************************************************************************/
+    let gameTimerInterval = null;
+
+    function startNewGame() {
+      const sys = getAllSystems().find((s) => s.id === ui.selectedSystemId);
+      const cats = getSystemCategoriesWithAll(sys);
+      const cat = cats.find((c) => c.origIndex === ui.selectedCategoryIndex);
+      const diff = DIFFICULTIES[ui.difficulty];
+
+      let pool = [];
+      while (pool.length < ui.questionCount) {
+        pool = pool.concat([...cat.words].sort(() => Math.random() - 0.5));
+      }
+      pool = pool.slice(0, ui.questionCount);
+
+      const totalSec = diff.secPerQuestion * ui.questionCount;
+      game = {
+        systemId: sys.id, systemName: sys.name, categoryName: cat.name, diffKey: ui.difficulty,
+        questions: pool, currentIndex: 0, typedInput: '', listensUsed: 0, peeking: false,
+        wrongState: false, showingWrongAnswer: false, streak: 0, earnedCoins: 0,
+        correctCount: 0, records: [], remainingSec: totalSec, hasTimeLimit: totalSec > 0,
+        elapsedSec: 0, isFinishing: false
+      };
+
+      ui.screen = 'gameplay';
+      renderScreen();
+      triggerListenAudio(true);
+
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      gameTimerInterval = setInterval(() => {
+        if (!game || ui.screen !== 'gameplay' || game.isFinishing) return;
+        game.elapsedSec++;
+        if (game.hasTimeLimit) {
+          game.remainingSec--;
+          const timerEl = document.getElementById('game-timer-display');
+          if (timerEl) timerEl.textContent = formatSeconds(Math.max(0, game.remainingSec));
+          if (game.remainingSec <= 0) finishGameSession();
+        }
+      }, 1000);
+    }
+
+    function formatSeconds(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function triggerListenAudio(isAutoStart = false) {
+      if (!game) return;
+      const diff = DIFFICULTIES[game.diffKey];
+      const currentWord = game.questions[game.currentIndex];
+
+      if (game.wrongState && game.showingWrongAnswer) { speakEnglishWord(currentWord.en); return; }
+      if (diff.maxListens !== Infinity && game.listensUsed >= diff.maxListens) {
+        if (!isAutoStart) showToast('คุณใช้สิทธิฟังครบแล้ว', 'warn');
+        return;
+      }
+
+      game.listensUsed++;
+      speakEnglishWord(currentWord.en);
+      if (!isAutoStart) renderScreen();
+    }
+
+    function handleKeyInput(keyVal) {
+      if (!game || game.wrongState || game.isFinishing) return;
+      playSfx('key');
+
+      if (keyVal === 'BACKSPACE') game.typedInput = game.typedInput.slice(0, -1);
+      else if (keyVal === 'ENTER') { submitCurrentAnswer(); return; }
+      else if (game.typedInput.length < 44) game.typedInput += keyVal;
+
+      const currentWord = game.questions[game.currentIndex];
+      if (game.typedInput.trim().toLowerCase() === currentWord.en.trim().toLowerCase()) {
+        recordCorrectAndAdvance(currentWord);
+        return;
+      }
+
+      const box = document.getElementById('typed-word-box');
+      if (box) {
+        box.textContent = game.typedInput || 'พิมพ์คำศัพท์ที่ได้ยิน...';
+        box.className = game.typedInput ? 'font-mono-code text-xl sm:text-2xl font-bold text-white tracking-wider' : 'text-sm sm:text-base text-slate-400';
+      }
+    }
+
+    function recordCorrectAndAdvance(currentWord) {
+      game.records.push({ en: currentWord.en, read: currentWord.read || '', th: currentWord.th, userAnswer: game.typedInput.trim(), isCorrect: true });
+      playSfx('ding');
+      spawnCheckmarkBurst();
+      game.correctCount++;
+      game.streak++;
+      const gained = getCoinPerCorrect(game.diffKey, game.streak);
+      game.earnedCoins += gained;
+      state.coins += gained;
+      updateDailyQuestProgress('correct_words', 1);
+      updateDailyQuestProgress('streak', game.streak);
+      saveState();
+      advanceToNextQuestion();
+    }
+
+    function submitCurrentAnswer() {
+      if (!game || game.wrongState || game.isFinishing) return;
+      const currentWord = game.questions[game.currentIndex];
+      const userClean = game.typedInput.trim();
+      if (!userClean) { showToast('กรุณาพิมพ์คำศัพท์ก่อนกดตรวจคำตอบ', 'info'); return; }
+
+      if (userClean.toLowerCase() === currentWord.en.trim().toLowerCase()) {
+        recordCorrectAndAdvance(currentWord);
+      } else {
+        game.records.push({ en: currentWord.en, read: currentWord.read || '', th: currentWord.th, userAnswer: userClean, isCorrect: false });
+        playSfx('wrong');
+        game.streak = 0;
+        game.wrongState = true;
+        game.showingWrongAnswer = false;
+        renderScreen();
+      }
+    }
+
+    function advanceToNextQuestion() {
+      if (!game) return;
+      if (game.currentIndex + 1 >= game.questions.length) finishGameSession();
+      else {
+        game.currentIndex++; game.typedInput = ''; game.listensUsed = 0;
+        game.peeking = false; game.wrongState = false; game.showingWrongAnswer = false;
+        renderScreen();
+        triggerListenAudio(true);
+      }
+    }
+
+    function finishGameSession() {
+      if (!game || game.isFinishing) return;
+      game.isFinishing = true;
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+
+      while (game.records.length < game.questions.length) {
+        const idx = game.records.length;
+        game.records.push({ en: game.questions[idx].en, read: game.questions[idx].read || '', th: game.questions[idx].th, userAnswer: '(หมดเวลา)', isCorrect: false });
+      }
+
+      const totalQ = game.questions.length;
+      const isWin = (game.correctCount / totalQ) * 100 > 70;
+
+      state.stats.totalGames++;
+      if (isWin) state.stats.totalWins++;
+      updateDailyQuestProgress('play_any', 1);
+      if (isWin) {
+        updateDailyQuestProgress('win_any', 1);
+        if (game.diffKey === 'hard' || game.diffKey === 'impossible') updateDailyQuestProgress('win_hard', 1);
+      }
+      if (isWin && totalQ > 35) ensureAchRecord(game.systemId).wins35++;
+
+      state.history.unshift({
+        id: 'hist_' + Date.now(), systemName: game.systemName, categoryName: game.categoryName,
+        diffKey: game.diffKey, isWin, correct: game.correctCount, total: totalQ,
+        durationSec: game.elapsedSec, earnedCoins: game.earnedCoins, records: game.records
+      });
+      if (state.history.length > 20) state.history = state.history.slice(0, 20);
+      saveState();
+
+      playSfx('finish');
+      spawnCheckmarkBurst();
+      spawnCelebrationBurst(false);
+
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 z-40 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm pointer-events-none';
+      overlay.innerHTML = `
+        <div class="animate-finish text-center">
+          <div class="text-5xl sm:text-7xl font-black tracking-wider bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-600 bg-clip-text text-transparent drop-shadow-[0_6px_24px_rgba(251,146,60,0.9)]">Finish</div>
+          <div class="text-sm sm:text-base font-bold text-amber-200 mt-2">กำลังสรุปผลการทดสอบ...</div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      setTimeout(() => { overlay.remove(); ui.screen = 'summary'; renderScreen(); }, 1600);
+    }
+
+    function renderGameplayScreen() {
+      const diff = DIFFICULTIES[game.diffKey];
+      const currentWord = game.questions[game.currentIndex];
+      const listensText = diff.maxListens === Infinity ? `${game.listensUsed}/ไม่จำกัด` : `${game.listensUsed}/${diff.maxListens}`;
+      const listensExhausted = diff.maxListens !== Infinity && game.listensUsed >= diff.maxListens && !(game.wrongState && game.showingWrongAnswer);
+
+      const rows = [
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', '-'],
+        ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'SPACE', 'BACKSPACE']
+      ];
+
+      return `
+        <div class="w-full h-full flex flex-col justify-between p-2.5 sm:p-3.5 overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button onclick="abortGameplay()" class="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-rose-950 border border-white/15 text-slate-300 hover:text-rose-200 text-xs font-semibold flex items-center gap-1.5">
+                ${SVG.icon('close', 'w-4 h-4')}
+                <span>ออก</span>
+              </button>
+              ${game.streak >= 3 ? `
+                <div class="rainbow-banner px-3.5 py-1 rounded-xl shadow-lg border border-white/50">
+                  <span class="text-xs sm:text-sm font-black text-slate-950 tracking-wide">โบนัสต่อเนื่อง x${game.streak - 2}</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="bg-slate-950/85 border border-sky-400/40 rounded-2xl px-4 py-1.5 flex items-center gap-3 shadow-lg">
+              <span class="text-xs text-slate-400">ความคืบหน้า</span>
+              <span class="font-mono-code text-sm sm:text-base font-extrabold text-sky-300">${game.currentIndex}/${game.questions.length}</span>
+              <span class="text-xs text-slate-500">|</span>
+              <div class="flex items-center gap-1">
+                ${SVG.coin(16)}
+                <span class="font-mono-code text-xs sm:text-sm font-bold text-amber-300">+${game.earnedCoins}</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/85 border border-amber-400/40 rounded-2xl px-3.5 py-1.5 flex items-center gap-2 shadow-lg">
+              ${SVG.icon('clock', 'w-4 h-4 text-amber-400')}
+              <span id="game-timer-display" class="font-mono-code text-sm sm:text-base font-extrabold ${game.hasTimeLimit && game.remainingSec <= 15 ? 'text-rose-400 animate-pulse' : 'text-amber-300'}">
+                ${game.hasTimeLimit ? formatSeconds(game.remainingSec) : 'ไม่จำกัด'}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center justify-center my-1">
+            <div class="text-xs sm:text-sm text-sky-200 mb-1.5 font-medium text-center px-2">
+              คำแปล: <span class="text-white font-bold">${currentWord.th}</span>
+              ${currentWord.pieces ? `<span class="ml-1.5 px-2 py-0.5 rounded-md bg-slate-900 border border-white/15 text-[11px] text-amber-300">${currentWord.pieces}</span>` : ''}
+              ${game.peeking ? `<span class="ml-2 px-2.5 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-mono-code font-bold">${currentWord.en} ${currentWord.read ? '(' + currentWord.read + ')' : ''}</span>` : ''}
+            </div>
+
+            <div class="w-full max-w-2xl flex items-center gap-2.5">
+              <div class="flex-1 bg-slate-950/90 border-2 ${game.wrongState ? 'border-rose-500' : 'border-sky-400'} rounded-2xl px-4 py-2.5 min-h-[50px] flex items-center justify-between shadow-2xl">
+                <span id="typed-word-box" class="${game.typedInput ? 'font-mono-code text-xl sm:text-2xl font-bold text-white tracking-wider' : 'text-sm sm:text-base text-slate-400'}">
+                  ${game.typedInput || 'พิมพ์คำศัพท์ที่ได้ยิน...'}
+                </span>
+                ${diff.canPeek && !game.wrongState ? `
+                  <button onclick="game.peeking = !game.peeking; renderScreen()" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400 text-emerald-300 text-xs font-bold flex items-center gap-1 shrink-0">
+                    ${SVG.icon('eye', 'w-3.5 h-3.5')}
+                    <span>${game.peeking ? 'ซ่อนคำ' : 'ดูคำศัพท์'}</span>
+                  </button>
+                ` : ''}
+              </div>
+
+              <button onclick="triggerListenAudio(false)" class="px-4 py-2.5 rounded-2xl ${listensExhausted ? 'bg-slate-800 border-slate-600 text-slate-400' : 'bg-sky-500 hover:bg-sky-400 border-sky-200 text-slate-950'} border-2 font-extrabold text-xs sm:text-sm shadow-xl flex items-center gap-2 shrink-0 transition active:scale-95">
+                ${SVG.icon('speaker', 'w-5 h-5')}
+                <div class="text-left leading-tight">
+                  <div>ฟังเสียง</div>
+                  <div class="font-mono-code text-[11px] opacity-85">${listensText}</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="mt-2 flex items-center justify-center gap-2.5 min-h-[38px]">
+              ${!game.wrongState ? `
+                <button onclick="submitCurrentAnswer()" class="px-6 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95">ตรวจคำตอบ</button>
+              ` : `
+                <div class="flex items-center gap-2 bg-rose-950/90 border border-rose-400 rounded-2xl px-3.5 py-1.5">
+                  <span class="text-xs font-bold text-rose-200">สะกดไม่ถูกต้อง!</span>
+                  ${diff.showAnswerOnWrong ? `
+                    <button onclick="game.showingWrongAnswer = true; speakEnglishWord('${currentWord.en.replace(/'/g, "\\'")}'); renderScreen()" class="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs">ดูเฉลย</button>
+                  ` : ''}
+                  <button onclick="advanceToNextQuestion()" class="px-3.5 py-1 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">ไปต่อ</button>
+                </div>
+                ${game.showingWrongAnswer ? `
+                  <div class="px-3.5 py-1.5 rounded-2xl bg-emerald-950/95 border border-emerald-400 text-emerald-200 font-mono-code text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <span>เฉลย: ${currentWord.en} ${currentWord.read ? '(' + currentWord.read + ')' : ''}</span>
+                    <button onclick="speakEnglishWord('${currentWord.en.replace(/'/g, "\\'")}')" class="p-1 rounded-lg bg-emerald-500 text-slate-950">${SVG.icon('speaker', 'w-3.5 h-3.5')}</button>
+                  </div>
+                ` : ''}
+              `}
+            </div>
+          </div>
+
+          <div class="w-full max-w-4xl mx-auto bg-slate-950/90 border border-white/15 rounded-2xl p-2 shadow-2xl backdrop-blur-md space-y-1.5">
+            ${rows.map((row) => `
+              <div class="flex items-center justify-center gap-1 sm:gap-1.5">
+                ${row.map((k) => {
+                  if (k === 'SPACE') return `<button onclick="handleKeyInput(' ')" class="kb-key flex-[2.2] h-9 sm:h-10 rounded-xl bg-slate-800 border border-white/15 text-slate-200 font-bold text-xs">SPACE</button>`;
+                  if (k === 'BACKSPACE') return `<button onclick="handleKeyInput('BACKSPACE')" class="kb-key flex-[1.5] h-9 sm:h-10 rounded-xl bg-rose-950/90 border border-rose-500/40 text-rose-200 font-bold text-xs">ลบ</button>`;
+                  return `<button onclick="handleKeyInput('${k}')" class="kb-key flex-1 h-9 sm:h-10 rounded-xl bg-slate-800/95 hover:bg-slate-700 border border-white/10 text-white font-mono-code font-bold text-sm sm:text-base">${k}</button>`;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function abortGameplay() { if (gameTimerInterval) clearInterval(gameTimerInterval); game = null; ui.screen = 'lobby'; renderScreen(); }
+
+    function renderSummaryScreen() {
+      const totalQ = game.questions.length;
+      const isWin = (game.correctCount / totalQ) * 100 > 70;
+      return `
+        <div class="w-full h-full flex items-center justify-center p-4">
+          <div class="w-full max-w-lg bg-slate-950/90 border-2 ${isWin ? 'border-amber-400' : 'border-slate-500'} rounded-3xl p-6 shadow-2xl backdrop-blur-md text-center animate-pop">
+            <div class="inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 ${isWin ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-200'}">
+              ${isWin ? 'WIN - ผ่านเกณฑ์ยอดเยี่ยม' : 'LOSE - ลองฝึกฝนอีกครั้ง'}
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">${game.systemName}</h2>
+            <p class="text-xs text-sky-300 mt-0.5">${game.categoryName} (${DIFFICULTIES[game.diffKey].label})</p>
+
+            <div class="grid grid-cols-2 gap-3 my-5">
+              <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-3">
+                <div class="text-xs text-slate-400">จำนวนข้อที่ทำ</div>
+                <div class="font-mono-code text-xl font-extrabold text-white mt-0.5">${totalQ} ข้อ</div>
+              </div>
+              <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-3">
+                <div class="text-xs text-slate-400">เวลาที่ใช้</div>
+                <div class="font-mono-code text-xl font-extrabold text-sky-300 mt-0.5">${formatSeconds(game.elapsedSec)}</div>
+              </div>
+              <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-3">
+                <div class="text-xs text-slate-400">ทำถูกทั้งหมด</div>
+                <div class="font-mono-code text-xl font-extrabold text-emerald-400 mt-0.5">${game.correctCount}/${totalQ}</div>
+              </div>
+              <div class="bg-slate-900/90 border border-amber-400/30 rounded-2xl p-3">
+                <div class="text-xs text-slate-400">เหรียญที่ได้รับ</div>
+                <div class="flex items-center justify-center gap-1.5 mt-0.5">
+                  ${SVG.coin(22)}
+                  <span class="font-mono-code text-xl font-extrabold text-amber-300">+${game.earnedCoins}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button onclick="startNewGame()" class="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg transition active:scale-95">ทำซ้ำอีกรอบ</button>
+              <button onclick="ui.screen='lobby'; renderScreen()" class="flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition active:scale-95">กลับหน้าหลัก</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 12. MODALS: TITLES & STATS/HISTORY, SHOP, ACHIEVEMENTS, SETTINGS & BACKUP
+     *************************************************************************/
+    function openModal(html) {
+      const layer = document.getElementById('modal-layer');
+      layer.innerHTML = html;
+      layer.classList.remove('hidden');
+      layer.classList.add('flex');
+    }
+
+    function closeModal() {
+      const layer = document.getElementById('modal-layer');
+      layer.classList.add('hidden');
+      layer.classList.remove('flex');
+      layer.innerHTML = '';
+      renderScreen();
+    }
+
+    function openRecordsHubModal(tab = ui.hubTab) {
+      ui.hubTab = tab;
+      const tObj = getActiveTitleObj();
+      let body = '';
+
+      if (tab === 'titles') {
+        body = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${TITLES.map((t) => {
+              const unlocked = t.check(state);
+              const equipped = state.equippedTitle === t.id;
+              const isPrev = previewTitle === t.id;
+              return `
+                <div class="bg-slate-900/90 border ${equipped ? 'border-emerald-400' : 'border-white/10'} rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      ${SVG.wings(t.tier)}
+                      <span class="font-extrabold text-sm title-tier-${t.tier}">${t.name}</span>
+                    </div>
+                    <div class="text-xs text-slate-400 mt-1">${t.desc}</div>
+                  </div>
+                  <div class="shrink-0">
+                    ${unlocked ? `
+                      <button onclick="state.equippedTitle='${t.id}'; previewTitle=null; saveState(); openRecordsHubModal('titles')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${equipped ? 'bg-emerald-500 text-slate-950' : 'bg-sky-600 hover:bg-sky-500 text-white'}">
+                        ${equipped ? 'ใช้งานอยู่' : 'สวมใส่'}
+                      </button>
+                    ` : `
+                      <button onclick="previewTitle='${t.id}'; openRecordsHubModal('titles')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${isPrev ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-amber-300'}">
+                        ${isPrev ? 'กำลังลองใส่' : 'ลองใส่'}
+                      </button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (tab === 'stats') {
+        const hrs = Math.floor(state.stats.onlineSeconds / 3600);
+        const mins = Math.floor((state.stats.onlineSeconds % 3600) / 60);
+        const secs = state.stats.onlineSeconds % 60;
+        const winRate = state.stats.totalGames > 0 ? Math.round((state.stats.totalWins / state.stats.totalGames) * 100) : 0;
+        body = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-900/90 border border-sky-400/30 rounded-2xl p-4 text-center">
+              <div class="text-xs text-slate-400">จำนวนรอบที่เล่นทั้งหมด</div>
+              <div class="font-mono-code text-3xl font-extrabold text-white mt-2">${state.stats.totalGames}</div>
+              <div class="text-xs text-sky-300 mt-1">รอบ</div>
+            </div>
+            <div class="bg-slate-900/90 border border-amber-400/30 rounded-2xl p-4 text-center">
+              <div class="text-xs text-slate-400">จำนวนชัยชนะ (&gt;70%)</div>
+              <div class="font-mono-code text-3xl font-extrabold text-amber-300 mt-2">${state.stats.totalWins}</div>
+              <div class="text-xs text-slate-300 mt-1">อัตราชนะ ${winRate}%</div>
+            </div>
+            <div class="bg-slate-900/90 border border-emerald-400/30 rounded-2xl p-4 text-center">
+              <div class="text-xs text-slate-400">เวลาออนไลน์สะสมในเกม</div>
+              <div class="font-mono-code text-2xl font-extrabold text-emerald-300 mt-2">${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}</div>
+              <div class="text-xs text-slate-400 mt-1">หยุดนับเมื่อปิดหน้าเกม</div>
+            </div>
+          </div>
+        `;
+      } else {
+        if (!state.history.length) {
+          body = `<div class="text-center py-10 text-slate-400 text-sm">ยังไม่มีประวัติการเล่น (บันทึกสูงสุด 20 ตาล่าสุด)</div>`;
+        } else {
+          body = `
+            <div class="space-y-2">
+              ${state.history.map((h, idx) => `
+                <button onclick="openHistoryDetailModal(${idx})" class="w-full bg-slate-900/90 hover:bg-slate-800 border border-white/10 rounded-2xl p-3 flex items-center justify-between text-left transition">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${h.isWin ? 'bg-amber-400 text-slate-950' : 'bg-slate-600 text-slate-200'}">${h.isWin ? 'WIN' : 'LOSE'}</span>
+                    <div>
+                      <div class="text-sm font-bold text-white">${h.systemName} - ${h.categoryName}</div>
+                      <div class="text-xs text-slate-400">ระดับ ${DIFFICULTIES[h.diffKey]?.label || h.diffKey}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4 font-mono-code text-xs sm:text-sm">
+                    <span class="font-bold text-emerald-300">${h.correct}/${h.total}</span>
+                    <span class="text-sky-300">${formatSeconds(h.durationSec)}</span>
+                    <span class="text-xs text-slate-400 underline">ดูข้อสอบ</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      openModal(`
+        <div class="w-full max-w-3xl h-[86vh] bg-slate-950 border border-sky-400/40 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              ${SVG.wings(tObj.tier)}
+              <span class="text-base sm:text-lg font-extrabold title-tier-${tObj.tier}">${tObj.name}</span>
+              ${previewTitle ? `<button onclick="previewTitle=null; openRecordsHubModal('${tab}')" class="ml-2 px-2.5 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold">ยกเลิกลองใส่</button>` : ''}
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300">${SVG.icon('close', 'w-5 h-5')}</button>
+          </div>
+          <div class="flex items-center gap-2 my-3">
+            ${[
+              { id: 'titles', label: 'ฉายา & ออร่า' },
+              { id: 'stats', label: 'สถิติการเล่น' },
+              { id: 'history', label: 'ประวัติ 20 ตาล่าสุด' }
+            ].map((t) => `
+              <button onclick="openRecordsHubModal('${t.id}')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${tab === t.id ? 'bg-sky-500 text-slate-950' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}">${t.label}</button>
+            `).join('')}
+          </div>
+          <div class="flex-1 overflow-y-auto pr-1">${body}</div>
+        </div>
+      `);
+    }
+
+    function openHistoryDetailModal(histIndex) {
+      const h = state.history[histIndex];
+      if (!h) return;
+      openModal(`
+        <div class="w-full max-w-2xl h-[84vh] bg-slate-950 border border-sky-400/40 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">${h.systemName} - ${h.categoryName}</h3>
+              <p class="text-xs text-slate-400">คะแนน ${h.correct}/${h.total} | เวลา ${formatSeconds(h.durationSec)}</p>
+            </div>
+            <button onclick="openRecordsHubModal('history')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">กลับหน้าประวัติ</button>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2 mt-3 pr-1">
+            ${h.records.map((r, i) => `
+              <div class="p-3 rounded-2xl border ${r.isCorrect ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200' : 'bg-rose-950/60 border-rose-500/50 text-rose-200'}">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span>ข้อที่ ${i + 1}: ${r.th}</span>
+                  <span>${r.isCorrect ? 'ถูกต้อง' : 'ผิด'}</span>
+                </div>
+                <div class="font-mono-code text-sm mt-1">คำศัพท์ที่ถูกต้อง: <span class="font-bold underline">${r.en}</span> ${r.read ? '(' + r.read + ')' : ''}</div>
+                <div class="font-mono-code text-xs mt-0.5">คำตอบของคุณ: <span class="font-bold">${r.userAnswer}</span></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function openShopModal(tab = ui.shopTab) {
+      ui.shopTab = tab;
+      let content = '';
+
+      if (tab === 'bg') {
+        content = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${SHOP_BACKGROUNDS.map((item) => {
+              const owned = state.ownedBgs.includes(item.id);
+              const eq = state.equippedBg === item.id && !previewBg;
+              const isPrev = previewBg === item.id;
+              return `
+                <div class="bg-slate-900/90 border ${eq ? 'border-emerald-400' : isPrev ? 'border-amber-400' : 'border-white/10'} rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+                  <div>
+                    <div class="h-14 w-full rounded-xl mb-2 border border-white/20" style="background: linear-gradient(135deg, ${item.colors[0]}, ${item.colors[1]}, ${item.colors[2]});"></div>
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs sm:text-sm font-bold text-white truncate">${item.name}</span>
+                      <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 shrink-0">${item.rarity}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${owned ? `
+                      <button onclick="equipShopItem('bg', '${item.id}')" class="flex-1 py-1.5 rounded-xl text-xs font-bold ${eq ? 'bg-emerald-500 text-slate-950' : 'bg-sky-600 hover:bg-sky-500 text-white'}">
+                        ${eq ? 'ใช้งานอยู่' : 'เลือกใช้'}
+                      </button>
+                    ` : `
+                      <button onclick="previewShopVisual('bg', '${item.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${isPrev ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-amber-300'}">
+                        ${isPrev ? 'กำลังลอง' : 'ลองใส่'}
+                      </button>
+                      <button onclick="buyShopItem('bg', '${item.id}', ${item.price})" class="flex-1 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1">
+                        ${SVG.coin(14)}
+                        <span>${item.price.toLocaleString()}</span>
+                      </button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (tab === 'ripple') {
+        content = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${SHOP_CLICK_EFFECTS.map((item) => {
+              const owned = state.ownedRipples.includes(item.id);
+              const eq = state.equippedRipple === item.id && !previewRipple;
+              const isPrev = previewRipple === item.id;
+              return `
+                <div class="bg-slate-900/90 border ${eq ? 'border-emerald-400' : isPrev ? 'border-amber-400' : 'border-white/10'} rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-white">${item.name}</div>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="w-4 h-4 rounded-full border border-white" style="background:${item.c1}"></span>
+                      <span class="w-4 h-4 rounded-full border border-white" style="background:${item.c2}"></span>
+                      <span class="w-4 h-4 rounded-full border border-white" style="background:${item.c3}"></span>
+                      <span class="text-[10px] uppercase text-slate-400">${item.rarity}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${owned ? `
+                      <button onclick="equipShopItem('ripple', '${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${eq ? 'bg-emerald-500 text-slate-950' : 'bg-sky-600 hover:bg-sky-500 text-white'}">
+                        ${eq ? 'ใช้งานอยู่' : 'เลือกใช้'}
+                      </button>
+                    ` : `
+                      <button onclick="previewShopVisual('ripple', '${item.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${isPrev ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-amber-300'}">
+                        ${isPrev ? 'กำลังลอง' : 'ลองใส่'}
+                      </button>
+                      <button onclick="buyShopItem('ripple', '${item.id}', ${item.price})" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs flex items-center gap-1">
+                        ${SVG.coin(14)}
+                        <span>${item.price.toLocaleString()}</span>
+                      </button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const list = tab === 'bgm' ? SHOP_BGM_PACKS : SHOP_SFX_PACKS;
+        const ownedArr = tab === 'bgm' ? state.ownedBgms : state.ownedSfxs;
+        const eqId = tab === 'bgm' ? state.equippedBgm : state.equippedSfx;
+        content = `
+          <div class="space-y-2.5">
+            ${list.map((item) => {
+              const owned = ownedArr.includes(item.id);
+              const eq = eqId === item.id;
+              return `
+                <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-white">${item.name}</div>
+                    <div class="text-[11px] text-slate-400">${tab === 'bgm' ? 'เสียงเพลงบรรเลงประกอบล็อบบี้และในเกม' : 'เสียงกดแป้นพิมพ์ในตัวเกม'}</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="previewShopAudio('${tab}', '${item.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400 text-sky-300 text-xs font-bold flex items-center gap-1">
+                      ${SVG.icon('play', 'w-3.5 h-3.5')}
+                      <span>ทดลองฟัง</span>
+                    </button>
+                    ${owned ? `
+                      <button onclick="equipShopItem('${tab}', '${item.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${eq ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white'}">
+                        ${eq ? 'ใช้งานอยู่' : 'เลือกใช้'}
+                      </button>
+                    ` : `
+                      <button onclick="buyShopItem('${tab}', '${item.id}', ${item.price})" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs flex items-center gap-1">
+                        ${SVG.coin(14)}
+                        <span>${item.price.toLocaleString()}</span>
+                      </button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="w-full max-w-4xl h-[88vh] bg-slate-950/95 border border-amber-400/40 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <div class="flex items-center gap-3">
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">ร้านค้าไอเทม</h3>
+              <div class="px-3 py-1 rounded-xl bg-slate-900 border border-amber-400/40 flex items-center gap-1.5">
+                ${SVG.coin(18)}
+                <span class="font-mono-code text-sm font-bold text-amber-300">${state.coins.toLocaleString()}</span>
+              </div>
+              ${(previewBg || previewRipple) ? `
+                <button onclick="previewBg=null; previewRipple=null; openShopModal('${tab}')" class="px-2.5 py-1 rounded-xl bg-rose-600 text-white text-xs font-bold">
+                  ยกเลิกลองใส่
+                </button>
+              ` : ''}
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300">${SVG.icon('close', 'w-5 h-5')}</button>
+          </div>
+
+          <div class="flex items-center gap-2 my-3 overflow-x-auto pb-1">
+            ${[
+              { id: 'bg', label: 'พื้นหลังเต็มจอ (18)' },
+              { id: 'ripple', label: 'เอฟเฟกต์ & เสียงคลิก (10)' },
+              { id: 'sfx', label: 'เสียงกดแป้นพิมพ์ (10)' },
+              { id: 'bgm', label: 'เสียงเพลงประกอบ (10)' }
+            ].map((t) => `
+              <button onclick="openShopModal('${t.id}')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold shrink-0 ${tab === t.id ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="flex-1 overflow-y-auto pr-1">${content}</div>
+        </div>
+      `);
+    }
+
+    function previewShopVisual(kind, id) {
+      if (kind === 'bg') { previewBg = id; showToast('กำลังแสดงตัวอย่างพื้นหลังเต็มจอ', 'info'); }
+      else if (kind === 'ripple') { previewRipple = id; showToast('กำลังลองใช้เอฟเฟกต์และเสียงคลิก แตะหน้าจอเพื่อทดสอบได้เลย!', 'info'); }
+      openShopModal(ui.shopTab);
+    }
+
+    function previewShopAudio(kind, id) {
+      if (kind === 'sfx') playSfx('key', id);
+      else {
+        startBgmLoop(id);
+        showToast('กำลังทดลองฟังเพลงประกอบ 4 วินาที', 'info');
+        setTimeout(() => { if (state.musicOn) startBgmLoop(); else stopBgmLoop(); }, 4000);
+      }
+    }
+
+    function buyShopItem(kind, id, price) {
+      if (state.coins < price) { showToast('เหรียญของคุณไม่เพียงพอ', 'warn'); return; }
+      state.coins -= price;
+      if (kind === 'bgm') { state.ownedBgms.push(id); state.equippedBgm = id; startBgmLoop(); }
+      if (kind === 'sfx') { state.ownedSfxs.push(id); state.equippedSfx = id; }
+      if (kind === 'bg') { state.ownedBgs.push(id); state.equippedBg = id; previewBg = null; }
+      if (kind === 'ripple') { state.ownedRipples.push(id); state.equippedRipple = id; previewRipple = null; }
+      saveState(); playSfx('ding'); showToast('ซื้อและสวมใส่เรียบร้อยแล้ว!', 'success');
+      openShopModal(ui.shopTab);
+    }
+
+    function equipShopItem(kind, id) {
+      if (kind === 'bgm') { state.equippedBgm = id; startBgmLoop(); }
+      if (kind === 'sfx') { state.equippedSfx = id; }
+      if (kind === 'bg') { state.equippedBg = id; previewBg = null; }
+      if (kind === 'ripple') { state.equippedRipple = id; previewRipple = null; }
+      saveState(); playSfx('key'); openShopModal(ui.shopTab);
+    }
+
+    function openSettingsModal() {
+      openModal(`
+        <div class="w-full max-w-lg bg-slate-950 border border-sky-400/40 rounded-3xl p-5 shadow-2xl animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <h3 class="text-lg font-extrabold text-white">การตั้งค่าและการสำรองข้อมูล</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-300">${SVG.icon('close', 'w-5 h-5')}</button>
+          </div>
+          <div class="space-y-3 my-4">
+            <button onclick="toggleMusicSetting()" class="w-full p-3.5 rounded-2xl bg-slate-900 border border-white/10 flex items-center justify-between">
+              <span class="text-sm font-bold text-white">เปิดเสียงเพลงพื้นหลัง (BGM)</span>
+              <div class="w-6 h-6 rounded-lg border-2 border-sky-400 flex items-center justify-center ${state.musicOn ? 'bg-sky-400 text-slate-950' : 'bg-slate-950'}">
+                ${state.musicOn ? SVG.icon('check', 'w-4 h-4') : ''}
+              </div>
+            </button>
+            <button onclick="toggleSfxSetting()" class="w-full p-3.5 rounded-2xl bg-slate-900 border border-white/10 flex items-center justify-between">
+              <span class="text-sm font-bold text-white">เปิดเสียงเอฟเฟกต์และแป้นพิมพ์ (SFX)</span>
+              <div class="w-6 h-6 rounded-lg border-2 border-emerald-400 flex items-center justify-center ${state.sfxOn ? 'bg-emerald-400 text-slate-950' : 'bg-slate-950'}">
+                ${state.sfxOn ? SVG.icon('check', 'w-4 h-4') : ''}
+              </div>
+            </button>
+
+            <div class="bg-slate-900/90 border border-sky-400/30 rounded-2xl p-3.5 space-y-2">
+              <div class="text-xs font-bold text-sky-300">สำรองข้อมูลเซฟบน Safari (เหรียญ ฉายา และคำศัพท์นำเข้า)</div>
+              <p class="text-[11px] text-slate-400">ข้อมูลทั้งหมดถูกบันทึกอัตโนมัติใน Safari แต่แนะนำให้กดสำรองไฟล์เก็บไว้เผื่อการอัปเดตโค้ดใหม่หรือย้ายเครื่อง</p>
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="exportSaveBackupJson()" class="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                  ${SVG.icon('download', 'w-4 h-4')}
+                  <span>ส่งออกไฟล์เซฟ (.json)</span>
+                </button>
+                <button onclick="triggerImportSaveBackup()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                  ${SVG.icon('upload', 'w-4 h-4')}
+                  <span>กู้คืนจากไฟล์เซฟ</span>
+                </button>
+              </div>
+            </div>
+
+            <button onclick="state.coins += 5000; saveState(); playSfx('ding'); showToast('เพิ่ม +5,000 เหรียญสำหรับทดสอบร้านค้าแล้ว', 'gold'); openSettingsModal()" class="w-full p-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold flex items-center justify-center gap-2">
+              ${SVG.coin(18)}
+              <span>เพิ่ม +5,000 เหรียญสำหรับทดสอบระบบ</span>
+            </button>
+          </div>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">ปิดหน้าต่าง</button>
+        </div>
+      `);
+    }
+
+    function toggleMusicSetting() { state.musicOn = !state.musicOn; saveState(); if (state.musicOn) startBgmLoop(); else stopBgmLoop(); openSettingsModal(); }
+    function toggleSfxSetting() { state.sfxOn = !state.sfxOn; saveState(); if (state.sfxOn) playSfx('ding'); openSettingsModal(); }
+
+    function openAchievementsModal(sysId = ui.achSystemId) {
+      ui.achSystemId = sysId;
+      const systems = getAllSystems();
+      const activeSys = systems.find((s) => s.id === sysId) || systems[0];
+      const rec = ensureAchRecord(activeSys.id);
+      const totals = countMedals(state);
+
+      const tiers = [
+        { key: 'bronze', name: 'เหรียญทองแดง', req: 12, coinReward: 200 },
+        { key: 'silver', name: 'เหรียญเงิน', req: 30, coinReward: 500 },
+        { key: 'gold', name: 'เหรียญทองคำ 24K', req: 50, coinReward: 1200 },
+        { key: 'rainbow', name: 'เหรียญรุ้งปริซึม', req: 80, coinReward: 2500 }
+      ];
+
+      openModal(`
+        <div class="w-full max-w-4xl h-[88vh] bg-slate-950 border border-amber-400/40 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-amber-300">ความสำเร็จและเหรียญตรา</h3>
+              <p class="text-xs text-slate-400">เงื่อนไข: ชนะการทดสอบมากกว่า 35 ข้อในระบบนั้น</p>
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300">${SVG.icon('close', 'w-5 h-5')}</button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 my-3">
+            ${[
+              { k: 'bronze', label: 'ทองแดง', count: totals.bronze },
+              { k: 'silver', label: 'เงิน', count: totals.silver },
+              { k: 'gold', label: 'ทอง', count: totals.gold },
+              { k: 'rainbow', label: 'รุ้ง', count: totals.rainbow }
+            ].map((m) => `
+              <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-2 flex items-center justify-center gap-2">
+                ${SVG.medal(m.k, 28)}
+                <div>
+                  <div class="text-[11px] text-slate-400">${m.label}</div>
+                  <div class="font-mono-code text-xs sm:text-sm font-extrabold text-white">${m.count}/${totals.totalSystems}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2">
+            ${systems.map((s) => `
+              <button onclick="openAchievementsModal('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${s.id === activeSys.id ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}">${s.name}</button>
+            `).join('')}
+          </div>
+
+          <div class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1">
+            ${tiers.map((t) => {
+              const cur = Math.min(rec.wins35, t.req);
+              const pct = Math.round((cur / t.req) * 100);
+              const canClaim = rec.wins35 >= t.req && !rec.claimed[t.key];
+              const isClaimed = rec.claimed[t.key];
+              return `
+                <div class="bg-slate-900/90 border ${isClaimed ? 'border-emerald-400/60' : canClaim ? 'border-amber-400' : 'border-white/10'} rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    ${SVG.medal(t.key, 52)}
+                    <div>
+                      <div class="text-sm font-extrabold text-white">${t.name}</div>
+                      <div class="text-xs text-slate-400">ชนะ (&gt;35 ข้อ) ครบ ${t.req} ครั้ง</div>
+                      <div class="mt-1.5 flex items-center gap-2">
+                        <div class="w-24 h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
+                        <span class="font-mono-code text-xs text-amber-300">${rec.wins35}/${t.req}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="shrink-0">
+                    ${isClaimed ? `
+                      <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-bold flex items-center gap-1">${SVG.icon('check', 'w-4 h-4')}<span>รับแล้ว</span></div>
+                    ` : canClaim ? `
+                      <button onclick="claimAchievementMedal('${activeSys.id}', '${t.key}', ${t.coinReward})" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-xs shadow-lg animate-pulse">รับเหรียญ!</button>
+                    ` : `<span class="text-xs text-slate-500 font-semibold">ยังไม่ครบ</span>`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function claimAchievementMedal(sysId, tierKey, coinReward) {
+      const rec = ensureAchRecord(sysId);
+      if (rec.claimed[tierKey]) return;
+      rec.claimed[tierKey] = true;
+      state.coins += coinReward;
+      saveState();
+      playSfx('finish');
+      spawnCelebrationBurst(tierKey === 'rainbow' || tierKey === 'gold');
+
+      openModal(`
+        <div class="w-full max-w-sm bg-slate-950 border-2 border-amber-400 rounded-3xl p-6 text-center shadow-2xl animate-finish">
+          <div class="mb-3 flex justify-center">${SVG.medal(tierKey, 86)}</div>
+          <h3 class="text-xl font-extrabold text-amber-300">ได้รับเหรียญตราความสำเร็จ!</h3>
+          <p class="text-xs text-slate-300 mt-1">ได้รับโบนัสเพิ่ม +${coinReward.toLocaleString()} เหรียญ</p>
+          <button onclick="openAchievementsModal('${sysId}')" class="mt-5 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">ตกลง</button>
+        </div>
+      `);
+    }
+
+    function getMidnightCountdown() {
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const diffSec = Math.max(0, Math.floor((midnight - now) / 1000));
+      return `${String(Math.floor(diffSec / 3600)).padStart(2, '0')}:${String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0')}:${String(diffSec % 60).padStart(2, '0')}`;
+    }
+
+    function openQuestsModal() {
+      ensureDailyQuests();
+      openModal(`
+        <div class="w-full max-w-2xl h-[85vh] bg-slate-950 border border-sky-400/40 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">ภารกิจรายวัน (5 ภารกิจ)</h3>
+              <p class="text-xs text-sky-300">รีเซ็ตอัตโนมัติเวลาเที่ยงคืน (เหลือเวลาอีก <span class="font-mono-code font-bold">${getMidnightCountdown()}</span>)</p>
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300">${SVG.icon('close', 'w-5 h-5')}</button>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-2.5 mt-3 pr-1">
+            ${state.dailyQuests.items.map((q) => {
+              const cur = Math.min(q.progress, q.target);
+              const done = cur >= q.target;
+              const tierColors = { 'ง่าย': 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40', 'กลาง': 'bg-amber-500/20 text-amber-300 border-amber-400/40', 'ยาก': 'bg-rose-500/20 text-rose-300 border-rose-400/40' };
+              const displayCur = q.type === 'online_sec' ? `${Math.floor(cur / 60)}/${Math.floor(q.target / 60)} นาที` : `${cur}/${q.target}`;
+              return `
+                <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-lg border text-[11px] font-bold ${tierColors[q.tier]}">ระดับ${q.tier}</span>
+                      <span class="text-sm font-bold text-white">${q.label}</span>
+                    </div>
+                    <div class="text-xs text-slate-400 mt-1 font-mono-code">ความคืบหน้า: ${displayCur}</div>
+                  </div>
+                  <div class="shrink-0">
+                    ${q.claimed ? `<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 text-xs font-bold">รับรางวัลแล้ว</span>` : done ? `
+                      <button onclick="claimDailyQuest('${q.id}')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs flex items-center gap-1 shadow-lg">${SVG.coin(16)}<span>รับ +${q.reward}</span></button>
+                    ` : `
+                      <div class="px-3 py-1.5 rounded-xl bg-slate-800/80 text-amber-300 text-xs font-bold flex items-center gap-1">${SVG.coin(15)}<span>+${q.reward}</span></div>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function claimDailyQuest(qId) {
+      const q = state.dailyQuests.items.find((item) => item.id === qId);
+      if (!q || q.claimed || q.progress < q.target) return;
+      q.claimed = true; state.coins += q.reward; saveState();
+      playSfx('ding'); showToast(`รับรางวัลภารกิจ +${q.reward} เหรียญ!`, 'gold');
+      openQuestsModal();
+    }
+
+    function openHelpModal() {
+      openModal(`
+        <div class="w-full max-w-2xl h-[82vh] bg-slate-950 border border-sky-400/40 rounded-3xl p-5 shadow-2xl flex flex-col animate-pop">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <h3 class="text-lg sm:text-xl font-extrabold text-sky-300">คู่มือวิธีการเล่นเกม</h3>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300">${SVG.icon('close', 'w-5 h-5')}</button>
+          </div>
+          <div class="flex-1 overflow-y-auto space-y-3 mt-3 text-xs sm:text-sm text-slate-200 leading-relaxed pr-1">
+            <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-white/10">
+              <div class="font-bold text-sky-300 mb-1">1. คลังคำศัพท์และระบบอัปเดตไฟล์ PDF / Excel</div>
+              <p>ปัจจุบันตัวเกมบรรจุคำศัพท์ทั้งหมดจากไฟล์ <strong>"กระดูก 206 ชิ้น"</strong> ครบทั้ง 6 หมวดย่อยและหมวด <strong>"ทุกส่วน"</strong> แล้ว หากคุณได้ไฟล์ระบบใหม่ (เช่น กล้ามเนื้อ ประสาท หัวใจ) สามารถกดปุ่ม <strong>"นำเข้าไฟล์ PDF / Excel เพิ่ม"</strong> มุมขวาบนได้ทันที โดยคำศัพท์ใหม่จะถูกผสานเพิ่มเข้าไปโดยไม่ลบคำเดิมหรือเหรียญของคุณ</p>
+            </div>
+            <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-white/10">
+              <div class="font-bold text-emerald-300 mb-1">2. การบันทึกข้อมูลใน Safari และปุ่มสำรองเซฟ</div>
+              <p>ความคืบหน้า เหรียญ ฉายา และคำศัพท์ที่นำเข้าทั้งหมดจะถูกบันทึกถาวรในเบราว์เซอร์ Safari ของเครื่องคุณ และคุณสามารถกดปุ่ม <strong>"ส่งออกไฟล์เซฟ (.json)"</strong> ในเมนูการตั้งค่า เพื่อเก็บไฟล์สำรองไว้นำไปเปิดต่อบนเครื่องอื่นได้ตลอดเวลา</p>
+            </div>
+            <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-white/10">
+              <div class="font-bold text-amber-300 mb-1">3. โบนัสตอบถูกต่อเนื่องและร้านค้า</div>
+              <p>ตอบถูกต่อเนื่องตั้งแต่ 3 ข้อขึ้นไปรับโบนัสเหรียญเพิ่มทุกข้อ (สูงสุด 25 เหรียญ/ข้อในระดับ Impossible) นำเหรียญไปซื้อพื้นหลัง 18 แบบ เอฟเฟกต์และเสียงคลิก 10 แบบ (รวมช็อกโกแลตและน้ำผึ้ง) และเพลงประกอบ 10 เพลงได้ในร้านค้า</p>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    /*************************************************************************
+     * 13. DIRECT PDF / EXCEL / CSV / TXT / JSON IMPORTER MODAL
+     *************************************************************************/
+    function openVocabImportModal(tab = ui.importTab) {
+      ui.importTab = tab;
+      const systems = getAllSystems();
+
+      openModal(`
+        <div class="w-full max-w-3xl h-[86vh] bg-slate-950 border border-sky-400/50 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3 animate-pop">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              ${SVG.icon('fileDoc', 'w-5 h-5 text-sky-400')}
+              <h3 class="text-base sm:text-lg font-extrabold text-white">นำเข้าคำศัพท์เพิ่ม (PDF, Excel, CSV, TXT, JSON)</h3>
+            </div>
+            <button onclick="pendingImportRows=[]; closeModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-300">${SVG.icon('close', 'w-5 h-5')}</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openVocabImportModal('file')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${tab === 'file' ? 'bg-sky-500 text-slate-950' : 'bg-slate-900 text-slate-300'}">
+              เลือกไฟล์ PDF / Excel จากเครื่อง
+            </button>
+            <button onclick="openVocabImportModal('paste')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${tab === 'paste' ? 'bg-sky-500 text-slate-950' : 'bg-slate-900 text-slate-300'}">
+              วางข้อความคำศัพท์
+            </button>
+          </div>
+
+          ${tab === 'file' ? `
+            <div class="bg-slate-900/90 border-2 border-dashed border-sky-400/50 rounded-2xl p-4 text-center flex flex-col items-center justify-center gap-2">
+              <p class="text-xs sm:text-sm text-slate-200 font-semibold">เลือกไฟล์เอกสารจาก iPad เช่น <span class="text-amber-300 font-mono-code">.pdf</span> หรือ <span class="text-emerald-300 font-mono-code">.xlsx / .xls / .csv</span></p>
+              <p class="text-[11px] text-slate-400">คำศัพท์ใหม่จะถูกผสานเพิ่มเข้าสู่ระบบที่เลือก โดยข้อมูลเหรียญและคำศัพท์เดิมจะไม่สูญหาย</p>
+              <button onclick="triggerVocabFilePicker()" class="mt-1 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg flex items-center gap-2">
+                ${SVG.icon('upload', 'w-4 h-4')}
+                <span>กดเลือกไฟล์ PDF / Excel / เอกสาร</span>
+              </button>
+            </div>
+          ` : `
+            <div class="flex flex-col gap-2">
+              <textarea id="vocab-paste-area" rows="4" placeholder="วางข้อความคำศัพท์จากเอกสารได้เลย (เช่น Biceps brachii - กล้ามเนื้อต้นแขนด้านหน้า)" class="w-full p-3 rounded-2xl bg-slate-900 border border-white/20 text-xs font-mono-code text-white focus:border-sky-400 focus:outline-none"></textarea>
+              <button onclick="parsePastedTextIntoPreview()" class="self-end px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+                อ่านและแยกหมวดหมู่คำศัพท์
+              </button>
+            </div>
+          `}
+
+          <div class="flex-1 flex flex-col min-h-0 bg-slate-900/80 border border-white/10 rounded-2xl p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+              <span class="text-xs font-bold text-sky-300">รายการคำศัพท์ที่ตรวจพบ (${pendingImportRows.length} คำ)</span>
+              ${pendingImportRows.length > 0 ? `
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400">เลือกระบบที่จะเพิ่มเข้า:</span>
+                  <select onchange="overrideAllPendingSystem(this.value)" class="px-2 py-1 rounded-lg bg-slate-950 border border-white/20 text-xs text-white">
+                    <option value="">-- คงค่าที่ระบบแยกให้อัตโนมัติ --</option>
+                    ${systems.map((s) => `<option value="${s.name}">${s.name}</option>`).join('')}
+                  </select>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex-1 overflow-y-auto mt-2 space-y-1.5 pr-1">
+              ${pendingImportRows.length === 0 ? `
+                <div class="text-center py-8 text-xs text-slate-400">ยังไม่มีรายการคำศัพท์ที่อ่านได้ กรุณาเลือกไฟล์ PDF / Excel หรือวางข้อความด้านบน</div>
+              ` : pendingImportRows.map((row, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-white/10 rounded-xl px-3 py-1.5 text-xs">
+                  <div class="flex-1 min-w-0">
+                    <div class="font-mono-code font-bold text-white truncate">${row.en} ${row.read ? '(' + row.read + ')' : ''}</div>
+                    <div class="text-slate-400 truncate">${row.th}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-[11px] font-bold text-sky-300">${row.system}</div>
+                    <div class="text-[10px] text-amber-300">${row.category}</div>
+                  </div>
+                  <button onclick="pendingImportRows.splice(${idx}, 1); openVocabImportModal('${tab}')" class="p-1 rounded-lg bg-rose-950 text-rose-300 hover:bg-rose-800">
+                    ${SVG.icon('close', 'w-3.5 h-3.5')}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          ${pendingImportRows.length > 0 ? `
+            <button onclick="commitPendingImportRows()" class="w-full py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg">
+              ยืนยันเพิ่มคำศัพท์ทั้งหมด (${pendingImportRows.length} คำ) เข้าสู่ตัวเกม
+            </button>
+          ` : ''}
+        </div>
+      `);
+    }
+
+    function overrideAllPendingSystem(sysName) {
+      if (!sysName) return;
+      pendingImportRows.forEach((r) => { r.system = sysName; });
+      openVocabImportModal(ui.importTab);
+    }
+
+    function parsePastedTextIntoPreview() {
+      const box = document.getElementById('vocab-paste-area');
+      if (!box || !box.value.trim()) { showToast('กรุณาวางข้อความคำศัพท์ก่อน', 'warn'); return; }
+      const lines = box.value.split(/\r?\n/);
+      pendingImportRows = smartParseLinesToVocab(lines, box.value.slice(0, 120));
+      if (pendingImportRows.length === 0) showToast('ไม่พบคำศัพท์ภาษาอังกฤษในข้อความที่วาง', 'warn');
+      else showToast(`ตรวจพบคำศัพท์ ${pendingImportRows.length} คำ!`, 'success');
+      openVocabImportModal('paste');
+    }
+
+    function triggerVocabFilePicker() {
+      const input = document.getElementById('vocab-file-input');
+      input.value = '';
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const lowerName = file.name.toLowerCase();
+        showToast(`กำลังอ่านไฟล์ ${file.name}...`, 'info');
+
+        try {
+          if (lowerName.endsWith('.pdf') || file.type === 'application/pdf') {
+            const buf = await file.arrayBuffer();
+            const pdfText = await extractPdfTextWithPdfJs(buf);
+            pendingImportRows = smartParseLinesToVocab(pdfText.split(/\r?\n/), file.name);
+          } else if (lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls') || file.type.includes('spreadsheet') || file.type.includes('excel')) {
+            const buf = await file.arrayBuffer();
+            const excelRows = await extractExcelRows(buf);
+            pendingImportRows = smartParseLinesToVocab(excelRows.map((r) => r.cells.join(' | ')), file.name);
+          } else if (lowerName.endsWith('.json')) {
+            const txt = await file.text();
+            const data = JSON.parse(txt);
+            pendingImportRows = Array.isArray(data)
+              ? data.filter((r) => r.en).map((r) => ({
+                  system: r.system || detectSystemFromContext(file.name),
+                  category: r.category || 'หมวดนำเข้าจากไฟล์',
+                  en: String(r.en).trim(),
+                  read: String(r.read || '').trim(),
+                  th: String(r.th || 'คำศัพท์กายวิภาค').trim(),
+                  pieces: String(r.pieces || '').trim()
+                }))
+              : [];
+          } else {
+            const txt = await file.text();
+            pendingImportRows = smartParseLinesToVocab(txt.split(/\r?\n/), file.name);
+          }
+
+          if (pendingImportRows.length === 0) {
+            showToast('ไม่พบข้อความคำศัพท์ในไฟล์นี้', 'warn');
+          } else {
+            showToast(`อ่านไฟล์สำเร็จ! พบคำศัพท์ ${pendingImportRows.length} คำ`, 'success');
+          }
+          openVocabImportModal('file');
+        } catch (err) {
+          showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ กรุณาลองใหม่อีกครั้ง', 'warn');
+        }
+      };
+      input.click();
+    }
+
+    function commitPendingImportRows() {
+      if (!pendingImportRows.length) return;
+      pendingImportRows.forEach((row) => {
+        insertCustomVocabWord(row.system, row.category, row.en, row.read, row.th, row.pieces);
+      });
+      const total = pendingImportRows.length;
+      pendingImportRows = [];
+      saveState();
+      playSfx('ding');
+      showToast(`บันทึกคำศัพท์ ${total} คำเข้าสู่ตัวเกมเรียบร้อยแล้ว!`, 'success');
+      closeModal();
+    }
+
+    function insertCustomVocabWord(sysName, catName, enWord, readText, thWord, piecesText) {
+      let sys = state.customSystems.find((s) => s.name.toLowerCase() === sysName.toLowerCase());
+      if (!sys) {
+        sys = { id: 'sys_' + sysName.toLowerCase().replace(/[^a-z0-9]/g, '_'), name: sysName, thName: 'ระบบนำเข้าเพิ่มเติม', categories: [] };
+        state.customSystems.push(sys);
+      }
+      let cat = sys.categories.find((c) => c.name.toLowerCase() === catName.toLowerCase());
+      if (!cat) {
+        cat = { name: catName, isLimb: /limb|รยางค์|upper|lower/i.test(catName), words: [] };
+        sys.categories.push(cat);
+      }
+      if (!cat.words.some((w) => w.en.toLowerCase() === enWord.toLowerCase())) {
+        cat.words.push({ en: enWord, read: readText || '', th: thWord, pieces: piecesText || '' });
+      }
+    }
+
+    /*************************************************************************
+     * 14. ONLINE PLAYTIME TRACKER & INITIALIZATION
+     *************************************************************************/
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        state.stats.onlineSeconds++;
+        ensureDailyQuests();
+        state.dailyQuests.onlineTodaySec++;
+        updateDailyQuestProgress('online_sec', state.dailyQuests.onlineTodaySec);
+        if (state.stats.onlineSeconds % 10 === 0) saveState();
+      }
+    }, 1000);
+
+    window.onload = function () {
+      ensureDailyQuests();
+      setupCanvases();
+      renderScreen();
+      requestAnimationFrame(renderAllCanvases);
+    };
+  </script>
+</body>
+</html>
